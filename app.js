@@ -13,7 +13,7 @@ const botCallLaunch = launchParams.get("botcall") === "1";
 const launchCallType = launchParams.get("type") === "video" ? "Video" : "Voice";
 
 const state = {
-  screen: partnerLaunch ? "partner" : "home",
+  screen: partnerLaunch ? "partner" : (launchParams.get("screen") === "explore" ? "explore" : "home"),
   history: [],
   user: tg?.initDataUnsafe?.user || null,
   account: null,
@@ -466,122 +466,164 @@ function callFlowScreen() {
 
 // EXPLORE SCREEN
 
-function exploreScreen() {
-  const account = state.account || {};
-  const profilePhoto = state.user?.photo_url || account.profile_photo_url || account.photo_url || account.telegram_photo_url || "";
-  const hasProfilePhoto = Boolean(String(profilePhoto).trim());
-  return `
-    ${header()}
-    <main class="explore-page">
-      <div class="explore-starfield" aria-hidden="true">
-        <span class="star s1">✦</span><span class="star s2">✧</span>
-        <span class="star s3">✧</span><span class="star s4">✦</span>
-        <span class="star s5">✧</span><span class="star s6">✦</span>
-        <span class="star s7">✦</span><span class="star s8">✧</span>
-        <span class="star s9">✦</span><span class="star s10">✧</span>
-        <span class="star s11">✧</span><span class="star s12">✦</span>
-        <span class="star s13">✦</span><span class="star s14">✧</span>
-        <span class="star s15">✧</span><span class="star s16">✦</span>
-        <span class="star s17">✦</span><span class="star s18">✧</span>
-        <span class="star s19">✧</span><span class="star s20">✦</span>
-        <span class="star s21">✦</span><span class="star s22">✧</span>
-        <span class="star s23">✧</span><span class="star s24">✦</span>
-      </div>
-      <section class="explore-heading">
-        <div class="explore-heading-copy"><p class="explore-eyebrow">MEET NEW PEOPLE</p><h1 class="explore-title">Explore</h1><p class="explore-subtitle">Discover interesting people and make new connections.</p></div>
-        <div class="explore-heading-stats"><div class="explore-heading-likes" aria-label="0 likes received"><span>♡</span><strong>0</strong><small>LIKES</small></div><button class="explore-heading-messages" type="button" onclick="openExploreInbox()" aria-label="Open messages, 0 received"><span>✉</span><strong>0</strong><small>MESSAGES</small></button></div>
-      </section>
-      ${hasProfilePhoto ? `
-        <section class="explore-discovery-card">
-          <div class="explore-card-topline"><span><i></i> DISCOVER</span><span class="explore-card-counter">GETTING READY</span></div>
-          <div class="explore-profile-art" aria-hidden="true"><div class="explore-art-glow"></div><div class="explore-art-ring explore-art-ring-one"></div><div class="explore-art-ring explore-art-ring-two"></div><div class="explore-art-avatar"><span>✦</span></div><span class="explore-art-spark explore-spark-one">✧</span><span class="explore-art-spark explore-spark-two">✦</span><span class="explore-art-spark explore-spark-three">·</span></div>
-          <div class="explore-discovery-copy"><span class="explore-discovery-kicker">YOUR NEXT CONNECTION</span><h2>Someone interesting is out there.</h2><p>We’re getting your discovery experience ready. New profiles will appear here.</p></div>
-          <div class="explore-card-bottom"><span>✦</span> Discover people beyond boundaries</div>
-        </section>
-      ` : `
-        <section class="explore-photo-required">
-          <div class="explore-photo-art" aria-hidden="true"><div class="explore-photo-halo"></div><div class="explore-photo-frame"><span class="explore-photo-head"></span><span class="explore-photo-body"></span><span class="explore-photo-plus">＋</span></div><span class="explore-photo-spark spark-a">✦</span><span class="explore-photo-spark spark-b">✧</span></div>
-          <span class="explore-required-tag"><i></i> ONE QUICK STEP</span>
-          <h2>Let people see you.</h2>
-          <p>Set a profile photo through our Telegram bot to start exploring other members.</p>
-          <div class="explore-photo-note"><span>ⓘ</span><span>A profile photo is required to use Explore.</span></div>
-        </section>
-      `}
-      ${hasProfilePhoto ? `
-        <section class="explore-actions" aria-label="Profile actions">
-          <button class="explore-action explore-like" type="button" onclick="explorePreviewNotice()" aria-label="Like"><span>❤️</span><small>Like</small></button>
-          <button class="explore-action explore-dislike" type="button" onclick="explorePreviewNotice()" aria-label="Dislike"><span>👎</span><small>Dislike</small></button>
-          <button class="explore-action explore-message" type="button" onclick="openExploreMessagePicker()" aria-label="Choose a message"><span>💌</span><small>Message</small></button>
-          <button class="explore-action explore-skip" type="button" onclick="explorePreviewNotice()" aria-label="Skip"><span>⏩</span><small>Skip</small></button>
-        </section>
-        <p class="explore-action-caption">Be kind. Every connection starts with a positive gesture.</p>
-      ` : ""}
-    </main>
-    ${bottomNav()}
-  `;
-}
-function explorePreviewNotice() {
-  alert("Profile discovery and reactions will be enabled after the Telegram bot integration.");
-}
+const exploreState = {
+  profiles: [],
+  likes: 0,
+  loading: false,
+  submitting: false,
+  error: "",
+  photoUrl: ""
+};
 
+async function loadExplore() {
+  if (state.screen !== "explore" || exploreState.loading || exploreState.submitting) return;
 
-const EXPLORE_QUICK_MESSAGES = [
-  "Hey! I'd love to get to know you. 👋",
-  "Hi! How's your day going?",
-  "You seem interesting. Want to connect?",
-  "What's something that always makes you smile? 😊",
-  "I'd love to learn about your culture.",
-  "Hey! What do you enjoy doing in your free time?",
-  "Hi! Always happy to make new friends.",
-  "Your profile caught my attention. 😊",
-  "Would you like to have a friendly chat?",
-  "Hello! Sending positive vibes your way. ✨"
-];
-
-function openExploreMessagePicker() {
-  state.selectedExploreMessage = null;
-  navigate("explore-message-picker");
-}
-
-function chooseExploreQuickMessage(index) {
-  if (!Number.isInteger(index) || index < 0 || index >= EXPLORE_QUICK_MESSAGES.length) return;
-  state.selectedExploreMessage = index;
+  exploreState.loading = true;
+  exploreState.error = "";
   render();
+
+  try {
+    if (!tg?.initData) throw new Error("Please open Explore from Telegram.");
+
+    const headers = { "X-Telegram-Init-Data": tg.initData };
+    const [profilesResponse, summaryResponse] = await Promise.all([
+      fetch(CALL_API + "/api/explore/profiles", { headers }),
+      fetch(CALL_API + "/api/explore/summary", { headers })
+    ]);
+
+    if (!profilesResponse.ok || !summaryResponse.ok) {
+      throw new Error("Unable to load Explore right now. Please try again.");
+    }
+
+    const profilesData = await profilesResponse.json();
+    const summaryData = await summaryResponse.json();
+
+    exploreState.profiles = profilesData.profiles || [];
+    exploreState.likes = Number(summaryData.likes || 0);
+    exploreState.error = "";
+
+    if (exploreState.photoUrl) {
+      URL.revokeObjectURL(exploreState.photoUrl);
+      exploreState.photoUrl = "";
+    }
+
+    if (exploreState.profiles.length) {
+      const profile = exploreState.profiles[0];
+      const photoPath = profile.photoUrl || ("/api/explore/photo/" + encodeURIComponent(profile.user_id));
+      const photoResponse = await fetch(
+        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+        { headers }
+      );
+
+      if (!photoResponse.ok) throw new Error("Could not load this profile photo.");
+
+      const photoBlob = await photoResponse.blob();
+      exploreState.photoUrl = URL.createObjectURL(photoBlob);
+    }
+  } catch (err) {
+    exploreState.error = err.message || "Something went wrong.";
+  } finally {
+    exploreState.loading = false;
+    if (state.screen === "explore") render();
+  }
 }
 
-function confirmExploreQuickMessage() {
-  if (state.selectedExploreMessage === null) return;
-  alert("Messaging will be activated after the Explore backend and Telegram bot integration are connected. No message has been sent.");
+async function reactToExplore(reaction) {
+  if (exploreState.submitting || !exploreState.profiles.length) return;
+
+  const profile = exploreState.profiles[0];
+  exploreState.submitting = true;
+
+  try {
+    const response = await fetch(CALL_API + "/api/explore/reactions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": tg.initData
+      },
+      body: JSON.stringify({
+        targetId: profile.user_id,
+        reaction
+      })
+    });
+
+    if (!response.ok) throw new Error("Your action could not be saved. Please try again.");
+
+    if (exploreState.photoUrl) {
+      URL.revokeObjectURL(exploreState.photoUrl);
+      exploreState.photoUrl = "";
+    }
+
+    exploreState.profiles.shift();
+
+    if (exploreState.profiles.length) {
+      const next = exploreState.profiles[0];
+      const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
+      const photoResponse = await fetch(
+        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+        { headers: { "X-Telegram-Init-Data": tg.initData } }
+      );
+      if (!photoResponse.ok) throw new Error("Could not load the next profile photo.");
+      exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
+    } else {
+      exploreState.loading = false;
+      exploreState.submitting = false;
+      await loadExplore();
+      return;
+    }
+  } catch (err) {
+    exploreState.error = err.message || "Something went wrong.";
+  } finally {
+    exploreState.submitting = false;
+    if (state.screen === "explore") render();
+  }
 }
 
-function exploreMessagePickerScreen() {
-  const selected = state.selectedExploreMessage;
+function exploreScreen() {
+  const profile = exploreState.profiles[0];
+
+  let content = "";
+
+  if (exploreState.loading) {
+    content = `<div class="explore-empty"><div class="explore-loader"></div><h3>Discovering people</h3><p>Please wait a moment...</p></div>`;
+  } else if (exploreState.error) {
+    content = `<div class="explore-empty"><h3>Unable to load Explore</h3><p>${escapeHTML(exploreState.error)}</p><button class="primary-button" onclick="loadExplore()">Try Again</button></div>`;
+  } else if (!profile) {
+    content = `<div class="explore-empty"><div class="explore-empty-icon">🌍</div><h3>You're all caught up!</h3><p>New profiles will appear here as more people join Explore.</p><button class="secondary-button" onclick="loadExplore()">Refresh Profiles</button></div>`;
+  } else {
+    const details = [profile.gender, profile.age, profile.country].filter(Boolean).map(escapeHTML).join(" · ");
+    content = `
+      <div class="explore-stats">
+        <div><span class="explore-stat-number">${exploreState.likes}</span><span class="explore-stat-label">Likes received</span></div>
+        <span class="explore-stat-caption">Your profile is getting noticed</span>
+      </div>
+      <div class="explore-photo-wrap">
+        ${exploreState.photoUrl ? `<img class="explore-photo" src="${exploreState.photoUrl}" alt="Explore profile photo">` : `<div class="explore-photo-placeholder">📷</div>`}
+        <div class="explore-photo-shade"></div>
+        <div class="explore-profile-info">
+          <h2>${escapeHTML(profile.display_name || "MeetStrangers4u Member")}</h2>
+          ${details ? `<p>${details}</p>` : ""}
+        </div>
+      </div>
+      <div class="explore-actions">
+        <button class="explore-action explore-dislike" onclick="reactToExplore('dislike')" ${exploreState.submitting ? "disabled" : ""} aria-label="Dislike">👎</button>
+        <button class="explore-action explore-skip" onclick="reactToExplore('skip')" ${exploreState.submitting ? "disabled" : ""} aria-label="Skip">⏩</button>
+        <button class="explore-action explore-like" onclick="reactToExplore('like')" ${exploreState.submitting ? "disabled" : ""} aria-label="Like">❤️</button>
+      </div>
+      ${exploreState.submitting ? `<p class="explore-action-status">Saving...</p>` : ""}
+    `;
+  }
+
   return `
     ${header()}
-    <main class="explore-message-picker">
-      <div class="explore-picker-heading">
-        <span class="explore-picker-icon">💌</span>
-        <p class="explore-eyebrow">START A CONVERSATION</p>
-        <h1>Choose a message</h1>
-        <p>Select one of our friendly messages to send. Custom text isn't available.</p>
-      </div>
-      <section class="explore-quick-message-list" aria-label="Predefined messages">
-        ${EXPLORE_QUICK_MESSAGES.map((message, index) => `
-          <button type="button" class="explore-quick-message ${selected === index ? "selected" : ""}" onclick="chooseExploreQuickMessage(${index})">
-            <span class="explore-quick-message-number">${String(index + 1).padStart(2, "0")}</span>
-            <span class="explore-quick-message-text">${message}</span>
-            <span class="explore-quick-message-check">${selected === index ? "✓" : "○"}</span>
-          </button>
-        `).join("")}
-      </section>
-      <div class="explore-picker-footer">
-        <p>Choose one message only. Keep it kind and respectful. ❤️</p>
-        <button class="primary-button explore-send-selected" type="button" onclick="confirmExploreQuickMessage()" ${selected === null ? "disabled" : ""}>Send selected message</button>
-      </div>
-    </main>
+    <section class="panel explore-panel">
+      <div class="explore-heading"><h1 class="page-title">Explore</h1><p class="page-subtitle">Discover people around the world</p></div>
+      ${content}
+    </section>
     ${bottomNav()}
   `;
 }
+
 
 // FUN ZONE SCREEN
 
@@ -1705,6 +1747,10 @@ function render() {
   if (state.call.status === "connected" && state.screen !== "call") {
     app.insertAdjacentHTML("beforeend", floatingCallWidgetHTML());
     updateFloatingCallTimer();
+  }
+
+  if (state.screen === "explore" && !exploreState.profiles.length && !exploreState.loading && !exploreState.error) {
+    loadExplore();
   }
 }
 
