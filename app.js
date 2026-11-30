@@ -21,6 +21,7 @@ const state = {
   partnerInvite: null,
   exploreMessages: [],
   selectedExploreMessage: null,
+  exploreSummary: { likes: 0, unreadMessages: 0 },
   call: { type: partnerLaunch ? launchCallType : null, mode: null, status: "idle", sessionId: null, startedAt: null, message: "" }
 };
 
@@ -469,6 +470,10 @@ function callFlowScreen() {
 const exploreState = {
   profiles: [],
   likes: 0,
+  unreadMessages: 0,
+  dashboardLoading: false,
+  messageSentTo: null,
+  messagePickerOpen: false,
   loading: false,
   submitting: false,
   error: "",
@@ -576,7 +581,7 @@ async function reactToExplore(reaction) {
     exploreState.error = err.message || "Something went wrong.";
   } finally {
     exploreState.submitting = false;
-    if (state.screen === "explore") render();
+    if (state.screen === "explore-profiles") render();
   }
 }
 
@@ -592,25 +597,25 @@ function exploreScreen() {
   } else if (!profile) {
     content = `<div class="explore-empty"><div class="explore-empty-icon">🌍</div><h3>You're all caught up!</h3><p>New profiles will appear here as more people join Explore.</p><button class="secondary-button" onclick="loadExplore()">Refresh Profiles</button></div>`;
   } else {
-    const details = [profile.gender, profile.age, profile.country].filter(Boolean).map(escapeHTML).join(" · ");
+    const details = [profile.age, profile.country].filter(Boolean).map(escapeHTML).join(" · ");
     content = `
-      <div class="explore-stats">
-        <div><span class="explore-stat-number">${exploreState.likes}</span><span class="explore-stat-label">Likes received</span></div>
-        <span class="explore-stat-caption">Your profile is getting noticed</span>
-      </div>
       <div class="explore-photo-wrap">
         ${exploreState.photoUrl ? `<img class="explore-photo" src="${exploreState.photoUrl}" alt="Explore profile photo">` : `<div class="explore-photo-placeholder">📷</div>`}
         <div class="explore-photo-shade"></div>
         <div class="explore-profile-info">
-          <h2>${escapeHTML(profile.display_name || "MeetStrangers4u Member")}</h2>
+          <h2>Stranger</h2>
+          <p class="explore-photo-likes">❤️ Liked by ${Number(profile.likeCount || 0)} people</p>
           ${details ? `<p>${details}</p>` : ""}
         </div>
       </div>
       <div class="explore-actions">
-        <button class="explore-action explore-dislike" onclick="reactToExplore('dislike')" ${exploreState.submitting ? "disabled" : ""} aria-label="Dislike">👎</button>
-        <button class="explore-action explore-skip" onclick="reactToExplore('skip')" ${exploreState.submitting ? "disabled" : ""} aria-label="Skip">⏩</button>
         <button class="explore-action explore-like" onclick="reactToExplore('like')" ${exploreState.submitting ? "disabled" : ""} aria-label="Like">❤️</button>
+        <button class="explore-action explore-dislike" onclick="reactToExplore('dislike')" ${exploreState.submitting ? "disabled" : ""} aria-label="Dislike">👎</button>
+        <button class="explore-action explore-message" onclick="openExploreMessagePicker()" ${exploreState.submitting ? "disabled" : ""} aria-label="Message">💌</button>
+        <button class="explore-action explore-skip" onclick="reactToExplore('skip')" ${exploreState.submitting ? "disabled" : ""} aria-label="Skip">⏩</button>
       </div>
+      ${exploreState.messageSentTo ? exploreMessageSentHTML() : ""}
+      ${exploreState.messagePickerOpen ? exploreMessagePickerHTML() : ""}
       ${exploreState.submitting ? `<p class="explore-action-status">Saving...</p>` : ""}
     `;
   }
@@ -626,6 +631,26 @@ function exploreScreen() {
 }
 
 
+function openExploreMessagePicker() { exploreState.messagePickerOpen = true; render(); }
+function closeExploreMessagePicker() { exploreState.messagePickerOpen = false; render(); }
+function exploreMessagePickerHTML() {
+  const options = ["Hey! I'd love to get to know you. 👋", "Hi! How's your day going?", "You seem interesting. Want to connect?", "What's something that always makes you smile? 😊", "I'd love to learn about your culture.", "Hey! What do you enjoy doing in your free time?", "Hi! Always happy to make new friends.", "Your profile caught my attention. 😊", "Would you like to have a friendly chat?", "Hello! Sending positive vibes your way. ✨"];
+  return '<div class="explore-message-overlay"><section class="explore-message-sheet"><button class="explore-message-close" onclick="closeExploreMessagePicker()">×</button><p class="explore-dashboard-kicker">START A CONVERSATION</p><h2>Choose a message</h2>' + options.map((m,i) => '<button class="explore-message-option" onclick="sendExploreMessage(' + i + ')">' + escapeHTML(m) + '<span>›</span></button>').join('') + '</section></div>';
+}
+function exploreMessageSentHTML() { return '<div class="explore-message-sent"><p>💌 Message sent successfully</p><button onclick="sendExploreChatRequest()">Request 1-to-1 chat · 50 coins</button><button class="explore-message-dismiss" onclick="exploreState.messageSentTo=null;render()">Maybe later</button></div>'; }
+async function sendExploreMessage(messageKey) {
+  const profile = exploreState.profiles[0]; if (!profile || exploreState.submitting) return;
+  exploreState.submitting = true;
+  try { const response = await fetch(CALL_API + "/api/explore/messages", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId: profile.user_id, messageKey }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Message could not be sent."); exploreState.messagePickerOpen = false; exploreState.messageSentTo = profile.user_id; }
+  catch (err) { alert(err.message || "Message could not be sent."); }
+  finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
+}
+async function sendExploreChatRequest() {
+  const targetId = exploreState.messageSentTo; if (!targetId || exploreState.submitting) return; exploreState.submitting = true;
+  try { const response = await fetch(CALL_API + "/api/explore/chat-requests", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Chat request could not be sent."); state.coins = Number(data.coins ?? state.coins); exploreState.messageSentTo = null; alert("Chat request sent through Telegram. Waiting for acceptance."); }
+  catch (err) { alert(err.message || "Chat request could not be sent."); }
+  finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
+}
 async function loadExploreDashboard() {
   if (state.screen !== "explore" || exploreState.dashboardLoading) return;
   exploreState.dashboardLoading = true;
