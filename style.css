@@ -1477,6 +1477,82 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 #app .partner-video-clean>.page-subtitle{margin:0 0 7px}
 @media(max-width:380px){#app .partner-video-clean{padding:14px 12px}}
 
+/* MeetStrangers4u Explore profile experience */
+#app.compact-view .explore-panel{
+  justify-content:flex-start;
+  gap:clamp(7px,1.2svh,12px);
+  padding:clamp(10px,1.7svh,15px);
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(82,91,218,.17),transparent 45%),
+    linear-gradient(155deg,#111F49,#101632 72%,#17133C);
+  border-color:rgba(116,139,255,.3);
+}
+.explore-heading{flex:0 0 auto;text-align:center}
+.explore-heading .page-title{margin:0}
+.explore-heading .page-subtitle{margin:3px 0 0}
+.explore-stats{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:9px 13px;border:1px solid rgba(132,153,255,.2);
+  border-radius:13px;background:rgba(35,54,105,.38);
+}
+.explore-stats>div{display:flex;align-items:baseline;gap:7px}
+.explore-stat-number{font-size:21px;font-weight:850;color:#FFE2A0}
+.explore-stat-label{font-size:11px;font-weight:750;color:#E5EAFB}
+.explore-stat-caption{font-size:9px;color:#AEBCE0;text-align:right}
+.explore-photo-wrap{
+  position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+  border-radius:20px;border:1px solid rgba(150,166,255,.28);
+  background:linear-gradient(145deg,#1B2B58,#17143B);
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.explore-photo{width:100%;height:100%;display:block;object-fit:cover}
+.explore-photo-placeholder{
+  width:100%;height:100%;display:grid;place-items:center;font-size:48px;
+  color:#AAB8E8;background:linear-gradient(145deg,#1B2B58,#17143B);
+}
+.explore-photo-shade{
+  position:absolute;inset:35% 0 0;
+  background:linear-gradient(transparent,rgba(4,9,28,.9));
+  pointer-events:none;
+}
+.explore-profile-info{
+  position:absolute;left:16px;right:16px;bottom:15px;z-index:1;
+}
+.explore-profile-info h2{margin:0;color:#fff;font-size:clamp(20px,3.2svh,27px);font-weight:850}
+.explore-profile-info p{margin:5px 0 0;color:#D5DDF7;font-size:12px;font-weight:650}
+.explore-actions{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  gap:clamp(15px,5vw,25px);padding:2px 0;
+}
+.explore-action{
+  width:clamp(48px,7.5svh,60px);height:clamp(48px,7.5svh,60px);
+  display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(164,180,255,.27);
+  background:linear-gradient(145deg,#1C2B57,#171A3E);
+  box-shadow:0 7px 18px rgba(0,0,0,.2);
+  font-size:23px;cursor:pointer;transition:transform .15s ease,opacity .15s ease;
+}
+.explore-action:active{transform:scale(.93)}
+.explore-action:disabled{opacity:.45;cursor:default}
+.explore-like{width:clamp(55px,8.5svh,68px);height:clamp(55px,8.5svh,68px);font-size:27px;border-color:rgba(255,119,159,.42);background:linear-gradient(145deg,#56305D,#30204E)}
+.explore-dislike{border-color:rgba(150,170,220,.3)}
+.explore-skip{border-color:rgba(255,211,128,.3)}
+.explore-action-status{text-align:center;margin:0;color:#B8C8F0;font-size:10px}
+.explore-empty{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:15px;
+}
+.explore-empty h3{margin:10px 0 5px;color:#F5F7FF;font-size:18px}
+.explore-empty p{margin:0 0 16px;color:#B8C6E8;font-size:12px;line-height:1.5}
+.explore-empty .primary-button,.explore-empty .secondary-button{max-width:230px}
+.explore-empty-icon{font-size:40px}
+.explore-loader{
+  width:34px;height:34px;border:3px solid rgba(151,169,255,.2);
+  border-top-color:#A9B8FF;border-radius:50%;animation:explore-spin .8s linear infinite;
+}
+@keyframes explore-spin{to{transform:rotate(360deg)}}
+
+
 /* Draggable compact active-call pill while user browses other screens */
 #app .floating-active-call{position:fixed;z-index:9999;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 12px;border:1px solid rgba(126,156,229,.42);border-radius:999px;background:linear-gradient(135deg,rgba(17,28,63,.96),rgba(44,38,91,.97));box-shadow:0 8px 26px rgba(0,0,0,.34),0 0 16px rgba(83,112,222,.14);color:#EDF3FF;font:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #app .floating-active-call:active{cursor:grabbing}
