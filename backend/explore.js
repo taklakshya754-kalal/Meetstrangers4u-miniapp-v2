@@ -182,8 +182,8 @@ async function handleExploreRequest(ctx) {
     if (req.method === "GET" && url.pathname === "/api/explore/profiles") {
       const result = await pool.query(
         `SELECT u.user_id::text AS user_id,
-                COALESCE(NULLIF(u.custom_name,''), NULLIF(u.username,''), 'MeetStrangers4u Member') AS display_name,
-                u.gender, u.age, u.country
+                u.age, u.country,
+                (SELECT COUNT(*)::int FROM public.explore_reactions r WHERE r.target_id=u.user_id AND r.reaction='like') AS like_count
            FROM public.users u
            JOIN public.explore_profile_photos p ON p.user_id=u.user_id AND p.approved_file_id IS NOT NULL
           WHERE u.user_id <> $1
@@ -196,7 +196,8 @@ async function handleExploreRequest(ctx) {
       sendJson(res, 200, {
         profiles: result.rows.map(row => ({
           ...row,
-          photoUrl: "/api/explore/photo/" + row.user_id
+          photoUrl: "/api/explore/photo/" + row.user_id,
+          likeCount: Number(row.like_count || 0)
         }))
       });
       return true;
