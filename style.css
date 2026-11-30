@@ -1768,3 +1768,33 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   background:linear-gradient(120deg,rgba(48,35,105,.58),rgba(24,46,102,.56));
 }
 #app .profile-info-signoff strong{color:#D9CBFF}
+
+
+/* Explore dashboard, message selection and four equal profile actions */
+#app .explore-dashboard-panel{display:flex;flex-direction:column;gap:15px;justify-content:flex-start;padding:clamp(15px,4vw,22px);background:radial-gradient(ellipse at 85% 0%,rgba(82,91,218,.17),transparent 45%),linear-gradient(155deg,#111F49,#101632 72%,#17133C);border-color:rgba(116,139,255,.3)}
+.explore-dashboard-hero{padding:20px 17px;border:1px solid rgba(143,132,255,.25);border-radius:20px;background:linear-gradient(120deg,rgba(42,48,105,.9),rgba(40,29,82,.9))}
+.explore-dashboard-hero>span,.explore-dashboard-kicker{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#B7A5FF}
+.explore-dashboard-hero h1{margin:8px 0;font-size:clamp(23px,5vw,30px);font-weight:850;color:#fff}
+.explore-dashboard-hero p{margin:0;color:#B8C6E8;font-size:12px;line-height:1.5}
+.explore-dashboard-stat{display:flex;align-items:center;gap:16px;padding:19px;border:1px solid rgba(132,153,255,.24);border-radius:19px;background:linear-gradient(140deg,rgba(37,44,91,.95),rgba(27,25,66,.95));min-height:108px}
+.explore-dashboard-stat>b{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:rgba(126,93,220,.2);font-size:28px}
+.explore-dashboard-stat div{display:flex;flex-direction:column;gap:4px}
+.explore-dashboard-stat strong{font-size:29px;color:#FFE2A0;font-weight:900}
+.explore-dashboard-stat span{font-size:13px;color:#E7EBFF;font-weight:750}
+.explore-profiles-cta{margin-top:auto;min-height:58px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 19px;border:1px solid rgba(178,148,255,.4);border-radius:16px;background:linear-gradient(105deg,#5B35C7,#315DCB);color:#fff;font-size:15px;font-weight:850}
+.explore-dashboard-error{color:#FFC3C3;font-size:12px}
+.explore-photo-likes{margin-top:5px!important;color:#FFE2A0!important;font-size:11px!important;font-weight:800!important}
+#app .explore-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:100%;padding:2px 0}
+#app .explore-actions .explore-action{width:100%;height:clamp(54px,8svh,66px);min-width:0;border-radius:16px;font-size:24px}
+#app .explore-actions .explore-like{height:clamp(54px,8svh,66px);font-size:24px}
+#app .explore-actions .explore-message{border-color:rgba(180,148,255,.4);background:linear-gradient(145deg,#443078,#292451)}
+.explore-message-overlay{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(3,7,22,.72);backdrop-filter:blur(9px)}
+.explore-message-sheet{position:relative;width:min(520px,100%);max-height:82svh;overflow:auto;padding:23px 16px 18px;border:1px solid rgba(145,126,255,.35);border-radius:24px 24px 18px 18px;background:linear-gradient(155deg,#1A2148,#111832 75%,#211A43)}
+.explore-message-sheet h2{margin:7px 0 13px;color:#fff;font-size:22px}
+.explore-message-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:23px}
+.explore-message-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;padding:12px 13px;border:1px solid rgba(132,153,255,.18);border-radius:12px;background:rgba(39,47,91,.58);color:#E9EDFF;text-align:left;font-size:12px;line-height:1.4}
+.explore-message-option span{color:#B8A5FF;font-size:19px;flex:0 0 auto}
+.explore-message-sent{width:100%;padding:13px;border:1px solid rgba(132,153,255,.24);border-radius:14px;background:rgba(36,44,88,.92);text-align:center}
+.explore-message-sent p{color:#DDE7FF;font-size:12px;font-weight:750}
+.explore-message-sent button{width:100%;min-height:44px;margin-top:8px;border-radius:11px;background:linear-gradient(105deg,#5B35C7,#315DCB);color:#fff;font-size:12px;font-weight:800}
+.explore-message-sent .explore-message-dismiss{background:rgba(255,255,255,.07);color:#CBD5F2}
