@@ -476,7 +476,7 @@ const exploreState = {
 };
 
 async function loadExplore() {
-  if (state.screen !== "explore" || exploreState.loading || exploreState.submitting) return;
+  if (state.screen !== "explore-profiles" || exploreState.loading || exploreState.submitting) return;
 
   exploreState.loading = true;
   exploreState.error = "";
@@ -500,6 +500,7 @@ async function loadExplore() {
 
     exploreState.profiles = profilesData.profiles || [];
     exploreState.likes = Number(summaryData.likes || 0);
+    exploreState.unreadMessages = Number(summaryData.unreadMessages || 0);
     exploreState.error = "";
 
     if (exploreState.photoUrl) {
@@ -524,7 +525,7 @@ async function loadExplore() {
     exploreState.error = err.message || "Something went wrong.";
   } finally {
     exploreState.loading = false;
-    if (state.screen === "explore") render();
+    if (state.screen === "explore-profiles") render();
   }
 }
 
@@ -1715,11 +1716,11 @@ async function acceptBotPartnerInvitation(code, role, requestedType) {
 
 function render() {
   const isHome = state.screen === "home";
-  const isCompactPage = ["funzone", "explore", "profile"].includes(state.screen);
+  const isCompactPage = ["funzone", "explore", "explore-profiles", "profile"].includes(state.screen);
   const isCallOptionsPage = ["voice", "video"].includes(state.screen);
   app.classList.toggle("home-view", isHome);
   app.classList.toggle("compact-view", isCompactPage);
-  app.classList.toggle("explore-view", state.screen === "explore");
+  app.classList.toggle("explore-view", ["explore", "explore-profiles"].includes(state.screen));
   app.classList.toggle("call-options-view", isCallOptionsPage);
   document.body.classList.toggle("home-screen-active", isHome || isCompactPage);
   document.body.classList.toggle("call-options-screen-active", isCallOptionsPage);
@@ -1730,7 +1731,8 @@ function render() {
     voice: voiceScreen,
     video: videoScreen,
     call: callFlowScreen,
-    explore: exploreScreen,
+    explore: exploreDashboardScreen,
+    "explore-profiles": exploreScreen,
     random: randomScreen,
     matchmaking: matchmakingScreen,
     partner: partnerScreen,
@@ -1748,9 +1750,8 @@ function render() {
     updateFloatingCallTimer();
   }
 
-  if (state.screen === "explore" && !exploreState.profiles.length && !exploreState.loading && !exploreState.error) {
-    loadExplore();
-  }
+  if (state.screen === "explore") loadExploreDashboard();
+  if (state.screen === "explore-profiles" && !exploreState.profiles.length && !exploreState.loading && !exploreState.error) loadExplore();
 }
 
 
