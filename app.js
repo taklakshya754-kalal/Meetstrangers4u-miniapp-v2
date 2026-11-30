@@ -626,6 +626,29 @@ function exploreScreen() {
 }
 
 
+async function loadExploreDashboard() {
+  if (state.screen !== "explore" || exploreState.dashboardLoading) return;
+  exploreState.dashboardLoading = true;
+  try {
+    if (!tg?.initData) throw new Error("Please open Explore from Telegram.");
+    const response = await fetch(CALL_API + "/api/explore/summary", { headers: { "X-Telegram-Init-Data": tg.initData }, cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "Unable to load Explore.");
+    exploreState.likes = Number(data.likes || 0);
+    exploreState.unreadMessages = Number(data.unreadMessages || 0);
+    state.coins = Number(data.coins ?? state.coins);
+    exploreState.error = "";
+  } catch (err) { exploreState.error = err.message || "Unable to load Explore."; }
+  finally { exploreState.dashboardLoading = false; if (state.screen === "explore") render(); }
+}
+
+function exploreDashboardScreen() {
+  return header() + '<section class="panel explore-dashboard-panel"><div class="explore-dashboard-hero"><span>YOUR EXPLORE</span><h1>Discover new connections</h1><p>Your profile activity at a glance.</p></div>' +
+    (exploreState.error ? '<p class="explore-dashboard-error">' + escapeHTML(exploreState.error) + '</p>' : '') +
+    '<div class="explore-dashboard-stat"><b>❤️</b><div><strong>' + exploreState.likes + '</strong><span>Likes received</span></div></div>' +
+    '<div class="explore-dashboard-stat"><b>💌</b><div><strong>' + exploreState.unreadMessages + '</strong><span>Messages received</span></div></div>' +
+    '<button class="explore-profiles-cta" onclick="navigate(\'explore-profiles\')">Explore Profiles <span>→</span></button></section>' + bottomNav();
+}
 // FUN ZONE SCREEN
 
 function funZoneScreen() {
