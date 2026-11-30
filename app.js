@@ -508,7 +508,6 @@ async function loadExplore() {
     exploreState.likes = Number(summaryData.likes || 0);
     exploreState.unreadMessages = Number(summaryData.unreadMessages || 0);
     exploreState.error = "";
-    exploreState.dashboardLoaded = true;
 
     if (exploreState.photoUrl) {
       URL.revokeObjectURL(exploreState.photoUrl);
@@ -666,7 +665,7 @@ async function loadExploreDashboard() {
     state.coins = Number(data.coins ?? state.coins);
     exploreState.error = "";
   } catch (err) { exploreState.error = err.message || "Unable to load Explore."; }
-  finally { exploreState.dashboardLoading = false; if (state.screen === "explore") render(); }
+  finally { exploreState.dashboardLoading = false; exploreState.dashboardLoaded = true; if (state.screen === "explore") render(); }
 }
 
 function exploreDashboardScreen() {
