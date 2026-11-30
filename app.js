@@ -97,7 +97,7 @@ function bottomNav() {
         <span class="nav-symbol">${visualIcon("call")}</span>Call
       </button>
 
-      <button class="nav-item ${state.screen === "explore" ? "active" : ""}"
+      <button class="nav-item ${["explore", "explore-profiles"].includes(state.screen) ? "active" : ""}"
         onclick="navigate('explore')">
         <span class="nav-symbol">${visualIcon("explore")}</span>Explore
       </button>
@@ -472,6 +472,7 @@ const exploreState = {
   likes: 0,
   unreadMessages: 0,
   dashboardLoading: false,
+  dashboardLoaded: false,
   messageSentTo: null,
   messagePickerOpen: false,
   loading: false,
@@ -507,6 +508,7 @@ async function loadExplore() {
     exploreState.likes = Number(summaryData.likes || 0);
     exploreState.unreadMessages = Number(summaryData.unreadMessages || 0);
     exploreState.error = "";
+    exploreState.dashboardLoaded = true;
 
     if (exploreState.photoUrl) {
       URL.revokeObjectURL(exploreState.photoUrl);
@@ -652,7 +654,7 @@ async function sendExploreChatRequest() {
   finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
 }
 async function loadExploreDashboard() {
-  if (state.screen !== "explore" || exploreState.dashboardLoading) return;
+  if (state.screen !== "explore" || exploreState.dashboardLoading || exploreState.dashboardLoaded) return;
   exploreState.dashboardLoading = true;
   try {
     if (!tg?.initData) throw new Error("Please open Explore from Telegram.");
