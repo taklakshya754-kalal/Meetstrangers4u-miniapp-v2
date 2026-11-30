@@ -180,7 +180,7 @@ async function handleExploreRequest(ctx) {
     }
 
     if (req.method === "GET" && url.pathname === "/api/explore/profiles") {
-      const result = await pool.query(
+      const unseen = await pool.query(
         `SELECT u.user_id::text AS user_id,
                 u.age, u.country,
                 (SELECT COUNT(*)::int FROM public.explore_reactions r WHERE r.target_id=u.user_id AND r.reaction='like') AS like_count
@@ -189,6 +189,18 @@ async function handleExploreRequest(ctx) {
           WHERE u.user_id <> $1
             AND NOT EXISTS (SELECT 1 FROM public.explore_reactions seen
                              WHERE seen.actor_id=$1 AND seen.target_id=u.user_id)
+          ORDER BY p.updated_at DESC, u.user_id
+          LIMIT 30`,
+        [actorId]
+      );
+      // Once every currently available profile has been seen, allow profiles to repeat.
+      const result = unseen.rowCount ? unseen : await pool.query(
+        `SELECT u.user_id::text AS user_id,
+                u.age, u.country,
+                (SELECT COUNT(*)::int FROM public.explore_reactions r WHERE r.target_id=u.user_id AND r.reaction='like') AS like_count
+           FROM public.users u
+           JOIN public.explore_profile_photos p ON p.user_id=u.user_id AND p.approved_file_id IS NOT NULL
+          WHERE u.user_id <> $1
           ORDER BY p.updated_at DESC, u.user_id
           LIMIT 30`,
         [actorId]
