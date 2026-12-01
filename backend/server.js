@@ -120,6 +120,78 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && url.pathname === "/api/adsgram/reward") {
+    let client;
+    try {
+      const user = validateTelegramInitData(req.headers["x-telegram-init-data"] || "");
+      const userId = String(user.id);
+      const body = await readJsonBody(req);
+      const claimId = String(body.claimId || "").trim();
+      if (!/^[a-zA-Z0-9-]{16,80}$/.test(claimId)) {
+        sendJson(res, 400, { error: "INVALID_CLAIM", message: "Invalid ad reward claim. Please try again." });
+        return;
+      }
+
+      client = await pool.connect();
+      await client.query("BEGIN");
+
+      const inserted = await client.query(
+        "INSERT INTO public.adsgram_reward_claims (claim_id, user_id) VALUES ($1, $2) ON CONFLICT (claim_id) DO NOTHING RETURNING claim_id",
+        [claimId, userId]
+      );
+
+      if (!inserted.rowCount) {
+        const existing = await client.query(
+          "SELECT user_id FROM public.adsgram_reward_claims WHERE claim_id=$1",
+          [claimId]
+        );
+        if (!existing.rowCount || String(existing.rows[0].user_id) !== userId) {
+          await client.query("ROLLBACK");
+          sendJson(res, 409, { error: "CLAIM_ALREADY_USED", message: "This reward claim has already been used." });
+          return;
+        }
+        const balance = await client.query(
+          "SELECT coins FROM public.users WHERE user_id=$1 LIMIT 1",
+          [userId]
+        );
+        if (!balance.rowCount) {
+          await client.query("ROLLBACK");
+          sendJson(res, 404, { error: "USER_NOT_FOUND", message: "Open the Telegram bot first, then try again." });
+          return;
+        }
+        await client.query("COMMIT");
+        sendJson(res, 200, { ok: true, alreadyClaimed: true, coins: Number(balance.rows[0].coins || 0) });
+        return;
+      }
+
+      const updated = await client.query(
+        "UPDATE public.users SET coins=coins+10 WHERE user_id=$1 RETURNING coins",
+        [userId]
+      );
+      if (!updated.rowCount) {
+        await client.query("ROLLBACK");
+        sendJson(res, 404, { error: "USER_NOT_FOUND", message: "Open the Telegram bot first, then try again." });
+        return;
+      }
+
+      await client.query("COMMIT");
+      sendJson(res, 200, { ok: true, coins: Number(updated.rows[0].coins || 0), reward: 10 });
+    } catch (err) {
+      if (client) {
+        try { await client.query("ROLLBACK"); } catch (_) {}
+      }
+      const status = err.statusCode || 500;
+      sendJson(res, status, {
+        error: status === 401 ? "UNAUTHORIZED" : status === 400 ? "BAD_REQUEST" : "SERVER_ERROR",
+        message: status === 401 ? "Please reopen the Mini App from Telegram." : "Unable to add your ad reward right now."
+      });
+      if (status === 500) console.error("POST /api/adsgram/reward:", err.message);
+    } finally {
+      client?.release();
+    }
+    return;
+  }
+
   if (req.method === "POST" && url.pathname === "/api/partner-invites") {
     let callerId = null;
     try {

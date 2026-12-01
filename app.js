@@ -34,6 +34,8 @@ let pendingIceCandidates = [];
 let pendingOffer = null;
 let mediaReadySent = false;
 let accountLoaded = false;
+let adsgramRewardBusy = false;
+let adsgramPendingClaimId = null;
 let callAttemptId = 0;
 let searchCancelledToastTimer = null;
 
@@ -813,14 +815,75 @@ function earnCoinsScreen() {
       <h1 class="page-title">Earn Coins</h1>
       <p class="page-subtitle">Watch a short ad and get rewarded with coins.</p>
       <div class="earn-reward-card">
-        <span>Today's reward</span>
+        <span>Reward per completed ad</span>
         <strong>💰 10 Coins</strong>
       </div>
-      <button class="primary-button" onclick="alert('Ad service will be connected here. No coins have been added yet.')">▶ Watch Ad</button>
-      <p class="earn-note">Rewards are added after the ad is successfully completed.</p>
+      <button class="primary-button" onclick="showAdsgramReward()" ${adsgramRewardBusy ? "disabled" : ""}>${adsgramRewardBusy ? "Opening Ad..." : adsgramPendingClaimId ? "Retry Reward" : "▶ Watch Ad"}</button>
+      <p class="earn-note">Complete the full ad to receive 10 coins. Skipped or failed ads do not earn coins.</p>
     </section>
     ${bottomNav()}
   `;
+}
+
+async function submitAdsgramReward(claimId) {
+  const response = await fetch(CALL_API + "/api/adsgram/reward", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Telegram-Init-Data": tg.initData
+    },
+    body: JSON.stringify({ claimId })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Your reward could not be added. Please try again.");
+  state.coins = Number(data.coins || 0);
+  if (state.account) state.account.coins = state.coins;
+  accountLoaded = true;
+  adsgramPendingClaimId = null;
+  alert("🎉 10 coins have been added to your wallet!");
+}
+
+async function showAdsgramReward() {
+  if (adsgramRewardBusy) return;
+  if (!tg?.initData) {
+    alert("Please open MeetStrangers4u from Telegram to watch an ad.");
+    return;
+  }
+
+  adsgramRewardBusy = true;
+  if (state.screen === "earn") render();
+
+  try {
+    // If the ad completed but the reward request failed, retry the same
+    // idempotent claim instead of asking the user to watch another ad.
+    if (adsgramPendingClaimId) {
+      await submitAdsgramReward(adsgramPendingClaimId);
+      return;
+    }
+
+    if (!window.Adsgram || typeof window.Adsgram.init !== "function") {
+      throw new Error("AdsGram is still loading. Please try again in a moment.");
+    }
+
+    const controller = window.Adsgram.init({ blockId: "63046" });
+    const result = await controller.show();
+
+    // Reward format resolves only after a completed view; skips/errors reject.
+    if (result?.error || result?.done === false) {
+      throw new Error("Ad was not completed. No coins were added.");
+    }
+
+    adsgramPendingClaimId = (window.crypto?.randomUUID)
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+
+    await submitAdsgramReward(adsgramPendingClaimId);
+  } catch (err) {
+    alert(err?.message || "The ad was skipped or could not be loaded. No coins were added.");
+  } finally {
+    adsgramRewardBusy = false;
+    if (state.screen === "earn") render();
+  }
 }
 
 function walletScreen() {
