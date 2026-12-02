@@ -674,6 +674,7 @@ function refreshExploreDashboard() { exploreState.dashboardLoaded = false; explo
 
 function exploreDashboardScreen() {
   return header() + '<section class="panel explore-dashboard-panel"><div class="explore-dashboard-hero"><span>YOUR EXPLORE</span><h1>Discover new connections</h1><p>Your profile activity at a glance.</p></div>' +
+    (tg?.initData ? '<p class="explore-dashboard-note">✨ Discover new people, get likes and start interesting conversations.</p>' : '') +
     (exploreState.error ? '<div class="explore-dashboard-error">' + escapeHTML(exploreState.error) + ' <button onclick="refreshExploreDashboard()">Retry</button></div>' : '') +
     '<div class="explore-dashboard-stat"><b>❤️</b><div><strong>' + exploreState.likes + '</strong><span>Likes received</span></div></div>' +
     '<div class="explore-dashboard-stat"><b>💌</b><div><strong>' + exploreState.unreadMessages + '</strong><span>Messages received</span></div></div>' +
