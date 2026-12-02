@@ -1798,3 +1798,7 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 .explore-message-sent p{color:#DDE7FF;font-size:12px;font-weight:750}
 .explore-message-sent button{width:100%;min-height:44px;margin-top:8px;border-radius:11px;background:linear-gradient(105deg,#5B35C7,#315DCB);color:#fff;font-size:12px;font-weight:800}
 .explore-message-sent .explore-message-dismiss{background:rgba(255,255,255,.07);color:#CBD5F2}
+
+
+/* Telegram-only Explore dashboard information note */
+#app .explore-dashboard-note{margin:0;color:#C9D5F4;font-size:12px;font-weight:650;line-height:1.5;letter-spacing:.05px}
