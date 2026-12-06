@@ -782,12 +782,16 @@ async function sendExploreInboxChatRequest(){
 }
 function exploreMessageDetailScreen(){
   const m=exploreState.selectedInboxMessage;
-  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\'explore-inbox\')">Back to Inbox</button></section>';
-  const sender=String(m.sender_first_name||"").trim()||"Stranger";
-  const photo=exploreState.inboxPhotoUrl?'<div class="explore-inbox-photo-wrap"><img src="'+exploreState.inboxPhotoUrl+'" alt="Sender profile photo"><button type="button" onclick="closeExploreInboxPhoto()">Close Photo</button></div>':'';
-  const photoButton=exploreState.inboxPhotoUrl?'':'<button type="button" class="explore-inbox-action" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'>'+(exploreState.inboxPhotoLoading?'Loading Photo...':'View Profile Photo')+'</button>';
-  const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Send Chat Invitation · 50 coins</button>';
-  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE MESSAGE</p><h1>'+escapeHTML(sender)+'</h1><p>Sent you a message</p></div><div class="explore-inbox-message-card">'+escapeHTML(m.message_text||"")+'</div><div class="explore-message-balance">Your balance <strong>💰 '+Number(state.coins||0)+'</strong></div>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Your invitation costs 50 coins. If they decline, the request expires, or the chat fails to connect, your 50 coins are refunded.</p></section>'+bottomNav();
+  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\\'explore-inbox\\')">Back to Inbox</button></section>';
+  const sender=String(m.sender_first_name||m.sender_name||"").trim()||"Stranger";
+  const country=String(m.sender_country||m.country_name||m.country||"").trim();
+  const ageValue=m.sender_age??m.age;
+  const age=ageValue!==undefined&&ageValue!==null&&String(ageValue).trim()!==""?String(ageValue).trim():"";
+  const profileDetails=[country,age?(age+" years"):""].filter(Boolean).map(escapeHTML).join(" · ");
+  const photo=exploreState.inboxPhotoUrl?'<div class="explore-inbox-photo-wrap"><img src="'+exploreState.inboxPhotoUrl+'" alt="Sender profile photo"></div>':'';
+  const photoButton=exploreState.inboxPhotoUrl?'':'<button type="button" class="explore-inbox-action explore-inbox-photo-button" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'>'+(exploreState.inboxPhotoLoading?'Loading Photo...':'View Profile Photo')+'</button>';
+  const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Start One-on-One Chat · 50 coins</button>';
+  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE PROFILE</p><h1>'+escapeHTML(sender)+'</h1>'+(profileDetails?'<p class="explore-message-profile-details">'+profileDetails+'</p>':'<p class="explore-message-profile-details">Profile details unavailable</p>')+'</div>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Your invitation costs 50 coins. If they decline, the request expires, or the chat fails to connect, your 50 coins are refunded.</p></section>'+bottomNav();
 }
 async function loadExploreDashboard() {
   if (state.screen !== "explore" || exploreState.dashboardLoading || exploreState.dashboardLoaded) return;
