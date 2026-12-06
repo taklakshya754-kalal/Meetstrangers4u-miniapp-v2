@@ -1914,26 +1914,3 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app .explore-inbox-panel,#app .explore-message-detail{height:auto;max-height:none;min-height:calc(100svh - 145px)}
   #app .explore-inbox-empty{min-height:210px}
 }
-
-/* Responsive viewport foundation.
-   Keep the existing 520px app canvas and visual layout; normalize only the
-   minimum viewport sizing so browser chrome changes do not shift the baseline. */
-html{
-  min-height:100%;
-}
-body{
-  min-height:100vh;
-  min-height:100svh;
-}
-#app{
-  width:100%;
-  min-height:100vh;
-  min-height:100svh;
-  margin-inline:auto;
-}
-@supports (min-height:100dvh){
-  body,
-  #app{
-    min-height:100dvh;
-  }
-}
