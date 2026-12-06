@@ -1834,3 +1834,83 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 .explore-inbox-photo-wrap img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:16px;border:1px solid rgba(132,153,255,.25);background:#090F25}
 .explore-inbox-photo-wrap button{width:100%;margin-top:8px;padding:10px;border-radius:11px;background:rgba(255,255,255,.08);color:#E9EDFF;font-size:12px}
 .explore-inbox-success{margin-top:10px;padding:13px;border:1px solid rgba(111,214,164,.3);border-radius:13px;background:rgba(35,112,82,.16);color:#A9F0C9;font-size:12px;font-weight:800;text-align:center}
+
+
+/* Explore inbox refinement — balanced header, compact empty state, and clean message detail */
+#app .explore-inbox-panel{
+  min-height:0;
+  height:calc(100svh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height:calc(100svh - 154px);
+  padding:clamp(16px,4vw,24px);
+  gap:clamp(16px,3vh,24px);
+  overflow-y:auto;
+}
+#app .explore-inbox-heading{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  width:100%;
+  padding:3px 2px 4px;
+}
+#app .explore-inbox-heading .explore-dashboard-kicker{margin:0;font-size:10px;letter-spacing:1.7px}
+#app .explore-inbox-heading h1{
+  margin:0;
+  max-width:100%;
+  font-size:clamp(25px,6vw,31px);
+  line-height:1.12;
+  letter-spacing:-.5px;
+}
+#app .explore-inbox-heading>p:last-of-type{
+  max-width:420px;
+  margin:0;
+  font-size:12px;
+  line-height:1.55;
+}
+#app .explore-inbox-cost-hint{
+  margin-top:4px;
+  padding:8px 11px;
+  border:1px solid rgba(143,132,255,.2);
+  border-radius:11px;
+  background:rgba(39,47,91,.38);
+  color:#C9D5F4;
+  font-size:11px;
+  line-height:1.4;
+}
+#app .explore-inbox-cost-hint strong{color:#FFE2A0}
+#app .explore-inbox-empty{
+  width:min(100%,560px);
+  min-height:clamp(220px,34svh,330px);
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  margin:auto 0;
+  padding:clamp(24px,5vw,38px) 20px;
+  border:1px solid rgba(132,153,255,.19);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(28,38,81,.72),rgba(20,24,57,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 28px rgba(0,0,0,.12);
+}
+#app .explore-inbox-empty>div{font-size:38px;line-height:1}
+#app .explore-inbox-empty h3{margin:16px 0 7px;font-size:19px;letter-spacing:-.2px}
+#app .explore-inbox-empty p{max-width:330px;margin:0;color:#B8C6E8;font-size:13px;line-height:1.6}
+#app .explore-inbox-list{width:100%;padding-bottom:8px}
+#app .explore-message-detail{
+  height:calc(100svh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height:0;
+  overflow-y:auto;
+  gap:14px;
+}
+#app .explore-message-detail-heading{display:flex;flex-direction:column;gap:6px}
+#app .explore-message-detail-heading .explore-dashboard-kicker{margin:0}
+#app .explore-message-detail-heading h1{margin:0;font-size:26px;line-height:1.15}
+#app .explore-message-detail-heading>p:last-child{margin:0;color:#AEBCE0;font-size:12px}
+#app .explore-message-balance{padding:10px 12px;border:1px solid rgba(132,153,255,.18);border-radius:12px;background:rgba(35,45,91,.4);color:#C9D5F4;font-size:12px}
+#app .explore-message-balance strong{color:#FFE2A0}
+#app .explore-message-detail .explore-inbox-terms{margin:0}
+@media(max-height:700px){
+  #app .explore-inbox-panel,#app .explore-message-detail{height:auto;max-height:none;min-height:calc(100svh - 145px)}
+  #app .explore-inbox-empty{min-height:210px}
+}
