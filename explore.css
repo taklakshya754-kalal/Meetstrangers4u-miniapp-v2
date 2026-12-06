@@ -826,3 +826,90 @@
 @keyframes exploreToastOut{
   to{transform:translate(-50%,8px);opacity:0}
 }
+
+
+/* Inbox layout: fixed heading with an independently scrollable message list */
+#app.explore-view .explore-inbox-panel{
+  flex:1 1 auto;
+  min-height:0;
+  height:auto;
+  max-height:none;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(12px,2svh,18px);
+  overflow:hidden;
+}
+#app.explore-view .explore-inbox-panel > .explore-inbox-heading{
+  flex:0 0 auto;
+  margin:0;
+  padding:clamp(5px,1svh,10px) 2px 12px;
+}
+#app.explore-view .explore-inbox-content{
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(174,157,255,.42) transparent;
+  padding:0 2px 8px;
+}
+#app.explore-view .explore-inbox-content .explore-inbox-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0 0 6px;
+}
+#app.explore-view .explore-inbox-content .explore-inbox-item{
+  flex:0 0 auto;
+}
+#app.explore-view .explore-inbox-content .explore-inbox-empty{
+  margin:0 auto;
+}
+#app.explore-view .explore-inbox-content .explore-inbox-empty-state{
+  min-height:clamp(220px,34svh,330px);
+}
+
+/* Message detail: keep the complete media and actions inside the app viewport */
+#app.explore-view .explore-message-detail{
+  flex:1 1 auto;
+  min-height:0;
+  height:auto;
+  max-height:none;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(13px,3vw,20px);
+  gap:clamp(10px,1.8svh,15px);
+}
+#app.explore-view .explore-inbox-photo-wrap{
+  width:100%;
+  min-width:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+}
+#app.explore-view .explore-inbox-photo-wrap img{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  max-height:min(42dvh,460px);
+  object-fit:contain;
+  object-position:center;
+  margin:0 auto;
+}
+#app.explore-view .explore-inbox-photo-wrap button{
+  flex:0 0 auto;
+  min-height:44px;
+  margin:0;
+}
+#app.explore-view .explore-message-detail .explore-inbox-terms{
+  padding-bottom:4px;
+}
+@media(max-height:700px){
+  #app.explore-view .explore-inbox-panel > .explore-inbox-heading{padding-bottom:8px}
+  #app.explore-view .explore-message-detail{gap:9px}
+  #app.explore-view .explore-inbox-photo-wrap img{max-height:36dvh}
+}
