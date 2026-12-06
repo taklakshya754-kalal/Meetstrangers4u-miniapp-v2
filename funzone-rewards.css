@@ -33,6 +33,7 @@
 }
 #app .funzone-reward-row+ .funzone-reward-row{border-top:1px solid rgba(255,255,255,.07)}
 #app .funzone-reward-row strong{color:#F5D98F;font-size:10px;font-weight:850;white-space:nowrap}
+#app .funzone-reward-coins{color:#D9DCEF}
 @media(max-width:360px){
   #app .funzone-truth-card{padding-right:143px;padding-left:14px}
   #app .funzone-reward-preview{right:9px;width:126px;padding:8px 6px}
