@@ -1802,3 +1802,35 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 
 /* Telegram-only Explore dashboard information note */
 #app .explore-dashboard-note{margin:0;color:#C9D5F4;font-size:12px;font-weight:650;line-height:1.5;letter-spacing:.05px}
+
+/* Explore inbox and message detail */
+.explore-inbox-stat{width:100%;text-align:left;color:inherit;cursor:pointer}
+.explore-inbox-stat:active,.explore-inbox-item:active{transform:scale(.99)}
+.explore-inbox-arrow{margin-left:auto;color:#C4B6FF;font-size:22px}
+.explore-cost-note{margin:9px 0 13px;color:#C9D5F4;font-size:11px;line-height:1.55}
+.explore-cost-note strong{color:#FFE2A0}
+.explore-message-option:disabled,.explore-message-sent button:disabled,.explore-inbox-action:disabled{opacity:.48;cursor:not-allowed}
+.explore-inbox-panel{min-height:55vh}
+.explore-inbox-heading{padding:5px 2px 14px}
+.explore-inbox-heading h1,.explore-message-detail h1{margin:7px 0;color:#fff;font-size:25px;font-weight:850}
+.explore-inbox-heading>p:last-child{margin:0;color:#B8C6E8;font-size:12px;line-height:1.5}
+.explore-inbox-list{display:flex;flex-direction:column;gap:9px}
+.explore-inbox-item{width:100%;display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid rgba(132,153,255,.22);border-radius:15px;background:linear-gradient(140deg,rgba(37,44,91,.95),rgba(27,25,66,.95));color:#E9EDFF;text-align:left}
+.explore-inbox-avatar{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:rgba(126,93,220,.22);font-size:20px}
+.explore-inbox-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:5px}
+.explore-inbox-copy strong{color:#FFE2A0;font-size:13px;font-weight:850}
+.explore-inbox-copy>span{overflow:hidden;color:#E5E9FA;font-size:12px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.explore-inbox-copy small{color:#AAB8DD;font-size:10px}
+.explore-inbox-chevron{color:#B8A5FF;font-size:23px}
+.explore-inbox-empty{padding:42px 14px;text-align:center;color:#C9D5F4;font-size:13px;line-height:1.6}
+.explore-inbox-empty>div{font-size:34px}
+.explore-inbox-empty h3{margin:10px 0 5px;color:#fff;font-size:18px}
+.explore-inbox-action{width:100%;min-height:46px;margin-top:10px;padding:12px;border:1px solid rgba(143,132,255,.32);border-radius:13px;background:rgba(55,57,112,.8);color:#fff;font-size:12px;font-weight:850}
+.explore-inbox-invite{background:linear-gradient(105deg,#5B35C7,#315DCB);border-color:transparent}
+.explore-message-detail{gap:13px}
+.explore-inbox-message-card{padding:17px;border:1px solid rgba(132,153,255,.24);border-radius:16px;background:rgba(36,44,88,.78);color:#F1F3FF;font-size:14px;line-height:1.6}
+.explore-inbox-terms{margin:12px 0 0;color:#AEBCE0;font-size:11px;line-height:1.6}
+.explore-inbox-photo-wrap{margin-top:12px}
+.explore-inbox-photo-wrap img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:16px;border:1px solid rgba(132,153,255,.25);background:#090F25}
+.explore-inbox-photo-wrap button{width:100%;margin-top:8px;padding:10px;border-radius:11px;background:rgba(255,255,255,.08);color:#E9EDFF;font-size:12px}
+.explore-inbox-success{margin-top:10px;padding:13px;border:1px solid rgba(111,214,164,.3);border-radius:13px;background:rgba(35,112,82,.16);color:#A9F0C9;font-size:12px;font-weight:800;text-align:center}
