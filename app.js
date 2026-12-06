@@ -99,7 +99,7 @@ function bottomNav() {
         <span class="nav-symbol">${visualIcon("call")}</span>Call
       </button>
 
-      <button class="nav-item ${["explore", "explore-profiles"].includes(state.screen) ? "active" : ""}"
+      <button class="nav-item ${["explore", "explore-profiles", "explore-inbox", "explore-message"].includes(state.screen) ? "active" : ""}"
         onclick="navigate('explore')">
         <span class="nav-symbol">${visualIcon("explore")}</span>Explore
       </button>
@@ -473,6 +473,14 @@ const exploreState = {
   profiles: [],
   likes: 0,
   unreadMessages: 0,
+  inboxMessages: [],
+  inboxLoading: false,
+  inboxLoaded: false,
+  inboxError: "",
+  selectedInboxMessage: null,
+  inboxPhotoUrl: "",
+  inboxPhotoLoading: false,
+  inboxInvitationSent: false,
   dashboardLoading: false,
   dashboardLoaded: false,
   messageSentTo: null,
@@ -638,13 +646,13 @@ function openExploreMessagePicker() { exploreState.messagePickerOpen = true; ren
 function closeExploreMessagePicker() { exploreState.messagePickerOpen = false; render(); }
 function exploreMessagePickerHTML() {
   const options = ["Hey! I'd love to get to know you. 👋", "Hi! How's your day going?", "You seem interesting. Want to connect?", "What's something that always makes you smile? 😊", "I'd love to learn about your culture.", "Hey! What do you enjoy doing in your free time?", "Hi! Always happy to make new friends.", "Your profile caught my attention. 😊", "Would you like to have a friendly chat?", "Hello! Sending positive vibes your way. ✨"];
-  return '<div class="explore-message-overlay"><section class="explore-message-sheet"><button class="explore-message-close" onclick="closeExploreMessagePicker()">×</button><p class="explore-dashboard-kicker">START A CONVERSATION</p><h2>Choose a message</h2>' + options.map((m,i) => '<button class="explore-message-option" onclick="sendExploreMessage(' + i + ')">' + escapeHTML(m) + '<span>›</span></button>').join('') + '</section></div>';
+  return '<div class="explore-message-overlay"><section class="explore-message-sheet"><button class="explore-message-close" onclick="closeExploreMessagePicker()">×</button><p class="explore-dashboard-kicker">START A CONVERSATION</p><h2>Choose a message</h2><p class="explore-cost-note">Each message costs <strong>10 coins</strong>. Your balance: <strong>💰 ' + Number(state.coins || 0) + '</strong></p>' + options.map((m,i) => '<button class="explore-message-option" onclick="sendExploreMessage(' + i + ')" ' + (Number(state.coins || 0) < 10 || exploreState.submitting ? 'disabled' : '') + '>' + escapeHTML(m) + '<span>10 coins&nbsp; ›</span></button>').join('') + '</section></div>';
 }
-function exploreMessageSentHTML() { return '<div class="explore-message-sent"><p>💌 Message sent successfully</p><button onclick="sendExploreChatRequest()">Request 1-to-1 chat · 50 coins</button><button class="explore-message-dismiss" onclick="exploreState.messageSentTo=null;render()">Maybe later</button></div>'; }
+function exploreMessageSentHTML() { return '<div class="explore-message-sent"><p>💌 Message sent successfully · 10 coins deducted</p><p class="explore-cost-note">A chat invitation costs 50 coins. The recipient is charged 50 coins only if the chat connects successfully. If it fails, expires or is declined, your 50 coins are refunded.</p><button onclick="sendExploreChatRequest()" ' + (Number(state.coins || 0) < 50 || exploreState.submitting ? 'disabled' : '') + '>Send Chat Invitation · 50 coins</button><button class="explore-message-dismiss" onclick="exploreState.messageSentTo=null;render()">Maybe later</button></div>'; }
 async function sendExploreMessage(messageKey) {
   const profile = exploreState.profiles[0]; if (!profile || exploreState.submitting) return;
   exploreState.submitting = true;
-  try { const response = await fetch(CALL_API + "/api/explore/messages", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId: profile.user_id, messageKey }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Message could not be sent."); exploreState.messagePickerOpen = false; exploreState.messageSentTo = profile.user_id; }
+  try { const response = await fetch(CALL_API + "/api/explore/messages", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId: profile.user_id, messageKey }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || (response.status === 409 ? "You need 10 coins to send a message." : "Message could not be sent.")); state.coins = Number(data.coins ?? state.coins); exploreState.messagePickerOpen = false; exploreState.messageSentTo = profile.user_id; }
   catch (err) { alert(err.message || "Message could not be sent."); }
   finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
 }
@@ -653,6 +661,70 @@ async function sendExploreChatRequest() {
   try { const response = await fetch(CALL_API + "/api/explore/chat-requests", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Chat request could not be sent."); state.coins = Number(data.coins ?? state.coins); exploreState.messageSentTo = null; alert("Chat request sent through Telegram. Waiting for acceptance."); }
   catch (err) { alert(err.message || "Chat request could not be sent."); }
   finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
+}
+
+async function loadExploreInbox() {
+  if (exploreState.inboxLoading || exploreState.inboxLoaded) return;
+  exploreState.inboxLoading = true; exploreState.inboxError = ""; render();
+  try {
+    if (!tg?.initData) throw new Error("Please open Explore from Telegram.");
+    const response = await fetch(CALL_API + "/api/explore/inbox", {headers:{"X-Telegram-Init-Data":tg.initData},cache:"no-store"});
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.message || "Unable to load your inbox.");
+    exploreState.inboxMessages = Array.isArray(data.messages) ? data.messages : [];
+    exploreState.inboxLoaded = true;
+  } catch(err) { exploreState.inboxError = err.message || "Unable to load your inbox."; }
+  finally { exploreState.inboxLoading=false; if(state.screen==="explore-inbox") render(); }
+}
+function refreshExploreInbox(){exploreState.inboxLoaded=false;exploreState.inboxError="";loadExploreInbox();}
+function openExploreInboxMessage(id){
+  const message=exploreState.inboxMessages.find(item=>String(item.id)===String(id)); if(!message)return;
+  if(exploreState.inboxPhotoUrl)URL.revokeObjectURL(exploreState.inboxPhotoUrl);
+  exploreState.inboxPhotoUrl="";exploreState.inboxInvitationSent=false;exploreState.selectedInboxMessage=message;navigate("explore-message");
+}
+function exploreInboxScreen(){
+  let content="";
+  if(exploreState.inboxLoading) content='<div class="explore-inbox-empty">Loading your messages...</div>';
+  else if(exploreState.inboxError) content='<div class="explore-inbox-empty"><p>'+escapeHTML(exploreState.inboxError)+'</p><button class="explore-inbox-action" onclick="refreshExploreInbox()">Try Again</button></div>';
+  else if(!exploreState.inboxMessages.length) content='<div class="explore-inbox-empty"><div>💌</div><h3>No messages yet</h3><p>Predefined messages you receive from other people will appear here.</p></div>';
+  else content='<div class="explore-inbox-list">'+exploreState.inboxMessages.map(m=>{
+    const sender=String(m.sender_first_name||"").trim()||"Stranger";
+    const date=m.created_at?new Date(m.created_at).toLocaleString():"";
+    return '<button type="button" class="explore-inbox-item" onclick="openExploreInboxMessage(\''+escapeHTML(String(m.id))+'\')"><span class="explore-inbox-avatar">💬</span><span class="explore-inbox-copy"><strong>'+escapeHTML(sender)+'</strong><span>'+escapeHTML(m.message_text||"")+'</span><small>'+escapeHTML(date)+'</small></span><span class="explore-inbox-chevron">›</span></button>';
+  }).join("")+'</div>';
+  return header()+'<section class="panel explore-dashboard-panel explore-inbox-panel"><div class="explore-inbox-heading"><p class="explore-dashboard-kicker">YOUR EXPLORE</p><h1>Messages received</h1><p>Open a message to view the sender profile or invite them to chat.</p></div>'+content+'</section>'+bottomNav();
+}
+async function viewExploreInboxPhoto(){
+  const m=exploreState.selectedInboxMessage;if(!m||exploreState.inboxPhotoLoading||exploreState.inboxPhotoUrl)return;
+  exploreState.inboxPhotoLoading=true;render();
+  try{
+    const r=await fetch(CALL_API+"/api/explore/photo/"+encodeURIComponent(m.sender_id),{headers:{"X-Telegram-Init-Data":tg.initData},cache:"no-store"});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||"Profile photo is not available.");}
+    exploreState.inboxPhotoUrl=URL.createObjectURL(await r.blob());
+  }catch(err){alert(err.message||"Unable to load profile photo.");}
+  finally{exploreState.inboxPhotoLoading=false;if(state.screen==="explore-message")render();}
+}
+function closeExploreInboxPhoto(){if(exploreState.inboxPhotoUrl)URL.revokeObjectURL(exploreState.inboxPhotoUrl);exploreState.inboxPhotoUrl="";render();}
+async function sendExploreInboxChatRequest(){
+  const m=exploreState.selectedInboxMessage;if(!m||exploreState.submitting||exploreState.inboxInvitationSent)return;
+  if(Number(state.coins||0)<50){alert("You need at least 50 coins to send this chat invitation.");return;}
+  exploreState.submitting=true;
+  try{
+    const r=await fetch(CALL_API+"/api/explore/chat-requests",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg.initData},body:JSON.stringify({targetId:m.sender_id})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||"Chat invitation could not be sent.");
+    state.coins=Number(d.coins??state.coins);exploreState.inboxInvitationSent=true;
+    alert("Chat invitation sent. 50 coins deducted. If the connection fails, expires or is declined, your 50 coins will be refunded.");
+  }catch(err){alert(err.message||"Chat invitation could not be sent.");}
+  finally{exploreState.submitting=false;if(state.screen==="explore-message")render();}
+}
+function exploreMessageDetailScreen(){
+  const m=exploreState.selectedInboxMessage;
+  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\'explore-inbox\')">Back to Inbox</button></section>';
+  const sender=String(m.sender_first_name||"").trim()||"Stranger";
+  const photo=exploreState.inboxPhotoUrl?'<div class="explore-inbox-photo-wrap"><img src="'+exploreState.inboxPhotoUrl+'" alt="Sender profile photo"><button type="button" onclick="closeExploreInboxPhoto()">Close Photo</button></div>':'';
+  const photoButton=exploreState.inboxPhotoUrl?'':'<button type="button" class="explore-inbox-action" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'>'+(exploreState.inboxPhotoLoading?'Loading Photo...':'View Profile Photo')+'</button>';
+  const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Send Chat Invitation · 50 coins</button>';
+  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><p class="explore-dashboard-kicker">MESSAGE RECEIVED</p><h1>'+escapeHTML(sender)+'</h1><div class="explore-inbox-message-card">'+escapeHTML(m.message_text||"")+'</div><p class="explore-cost-note">Your balance: <strong>💰 '+Number(state.coins||0)+'</strong></p>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Sending an invitation costs you 50 coins now. The recipient pays 50 coins only if the chat connects successfully. If they decline, the request expires, or connection fails, your 50 coins are refunded.</p></section>'+bottomNav();
 }
 async function loadExploreDashboard() {
   if (state.screen !== "explore" || exploreState.dashboardLoading || exploreState.dashboardLoaded) return;
@@ -677,7 +749,7 @@ function exploreDashboardScreen() {
     (tg?.initData ? '<p class="explore-dashboard-note">✨ Discover new people, get likes and start interesting conversations.</p>' : '') +
     (exploreState.error ? '<div class="explore-dashboard-error">' + escapeHTML(exploreState.error) + ' <button onclick="refreshExploreDashboard()">Retry</button></div>' : '') +
     '<div class="explore-dashboard-stat"><b>❤️</b><div><strong>' + exploreState.likes + '</strong><span>Likes received</span></div></div>' +
-    '<div class="explore-dashboard-stat"><b>💌</b><div><strong>' + exploreState.unreadMessages + '</strong><span>Messages received</span></div></div>' +
+    '<button type="button" class="explore-dashboard-stat explore-inbox-stat" onclick="navigate(\'explore-inbox\')" aria-label="Open messages received"><b>💌</b><div><strong>' + exploreState.unreadMessages + '</strong><span>Messages received</span></div><span class="explore-inbox-arrow">→</span></button>' +
     '<button class="explore-profiles-cta" onclick="navigate(\'explore-profiles\')">Explore Profiles <span>→</span></button></section>' + bottomNav();
 }
 // FUN ZONE SCREEN
@@ -1003,6 +1075,7 @@ function navigate(screen) {
     callAttemptId++;
   }
   if (!searchWasCancelled) state.history.push(state.screen);
+  if (screen === "explore-inbox") exploreState.dashboardLoaded = false;
   state.screen = screen;
   render();
   if (searchWasCancelled) {
@@ -1831,11 +1904,11 @@ async function acceptBotPartnerInvitation(code, role, requestedType) {
 
 function render() {
   const isHome = state.screen === "home";
-  const isCompactPage = ["funzone", "explore", "explore-profiles", "profile"].includes(state.screen);
+  const isCompactPage = ["funzone", "explore", "explore-profiles", "explore-inbox", "explore-message", "profile"].includes(state.screen);
   const isCallOptionsPage = ["voice", "video"].includes(state.screen);
   app.classList.toggle("home-view", isHome);
   app.classList.toggle("compact-view", isCompactPage);
-  app.classList.toggle("explore-view", ["explore", "explore-profiles"].includes(state.screen));
+  app.classList.toggle("explore-view", ["explore", "explore-profiles", "explore-inbox", "explore-message"].includes(state.screen));
   app.classList.toggle("call-options-view", isCallOptionsPage);
   document.body.classList.toggle("home-screen-active", isHome || isCompactPage);
   document.body.classList.toggle("call-options-screen-active", isCallOptionsPage);
@@ -1848,6 +1921,8 @@ function render() {
     call: callFlowScreen,
     explore: exploreDashboardScreen,
     "explore-profiles": exploreScreen,
+    "explore-inbox": exploreInboxScreen,
+    "explore-message": exploreMessageDetailScreen,
     random: randomScreen,
     matchmaking: matchmakingScreen,
     partner: partnerScreen,
@@ -1866,6 +1941,7 @@ function render() {
   }
 
   if (state.screen === "explore") loadExploreDashboard();
+  if (state.screen === "explore-inbox") loadExploreInbox();
   if (state.screen === "explore-profiles" && !exploreState.profiles.length && !exploreState.loading && !exploreState.error) loadExplore();
 }
 
