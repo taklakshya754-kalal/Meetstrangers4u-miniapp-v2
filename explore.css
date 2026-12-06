@@ -737,3 +737,25 @@
   #app.explore-view .explore-page{padding:7px;border-radius:21px}
   #app.explore-view .explore-heading{padding:6px 9px}
 }
+
+
+/* Explore UX polish: centered empty inbox, clearer action spacing */
+#app.explore-view .explore-inbox-empty-state{
+  min-height:260px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:38px 24px;
+  margin-top:clamp(28px,8svh,64px);
+}
+#app.explore-view .explore-inbox-empty-state h3{margin:0;text-align:center}
+#app.explore-view .explore-inbox-empty-state p{max-width:270px;margin:10px 0 0;text-align:center}
+#app.explore-view .explore-actions{gap:clamp(9px,2vw,14px)}
+@media(max-height:700px){
+  #app.explore-view .explore-actions{gap:clamp(8px,1.7vw,12px)}
+}
+@media(max-width:340px){
+  #app.explore-view .explore-actions{gap:7px}
+}
