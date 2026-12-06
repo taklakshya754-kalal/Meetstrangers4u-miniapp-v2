@@ -1099,3 +1099,74 @@
   #app.explore-view .explore-profile-photo-placeholder{min-height:clamp(145px,25svh,210px)}
   #app.explore-view .explore-profile-detail-actions .explore-inbox-invite{min-height:48px}
 }
+
+
+/* Inbox profile photo uses the same full-bleed photo-card treatment as Explore profiles */
+#app.explore-view .explore-profile-detail-card{
+  gap:clamp(12px,2svh,18px);
+}
+#app.explore-view .explore-inbox-profile-photo{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:clamp(390px,61svh,760px);
+  min-height:0;
+  flex:1 1 auto;
+  overflow:hidden;
+  border:1px solid rgba(157,170,255,.34);
+  border-radius:28px;
+  background:#080f29;
+  box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#app.explore-view .explore-inbox-profile-photo>img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+#app.explore-view .explore-inbox-photo-shade{
+  position:absolute;
+  z-index:1;
+  inset:30% 0 0;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(4,8,25,.12) 30%,rgba(4,8,25,.86) 100%);
+}
+#app.explore-view .explore-inbox-photo-info{
+  position:absolute;
+  z-index:2;
+  left:clamp(18px,4vw,28px);
+  right:clamp(18px,4vw,28px);
+  bottom:clamp(20px,4svh,32px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  text-shadow:0 2px 12px rgba(0,0,0,.45);
+}
+#app.explore-view .explore-inbox-photo-info h2{
+  margin:0;
+  color:#fff;
+  font-size:clamp(28px,7vw,40px);
+  line-height:1.08;
+  font-weight:850;
+  letter-spacing:-.6px;
+}
+#app.explore-view .explore-inbox-photo-info p{
+  margin:0;
+  color:#e8edff;
+  font-size:clamp(15px,4vw,19px);
+  line-height:1.35;
+  font-weight:650;
+}
+#app.explore-view .explore-inbox-photo-info .explore-photo-likes{
+  color:#ffdda0;
+  font-weight:750;
+}
+#app.explore-view .explore-profile-detail-actions{
+  margin-top:0;
+}
+@media(max-height:740px){
+  #app.explore-view .explore-inbox-profile-photo{height:clamp(300px,54svh,520px)}
+  #app.explore-view .explore-profile-detail-card{gap:11px;padding:13px}
+}
