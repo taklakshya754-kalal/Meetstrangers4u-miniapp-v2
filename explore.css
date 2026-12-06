@@ -739,29 +739,21 @@
 }
 
 
-/* Explore UX polish v2: roomy controls, full-height empty state and branded toast */
+/* Explore UX polish: restore the original compact empty inbox card */
 #app.explore-view .explore-inbox-empty-state{
-  width:100%;
-  max-width:none;
-  min-height:calc(100dvh - 245px);
+  min-height:260px;
   box-sizing:border-box;
-  margin:0 auto;
-  padding:clamp(30px,6vh,64px) 24px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  text-align:center;
+  padding:38px 24px;
+  margin-top:clamp(28px,8svh,64px);
 }
 #app.explore-view .explore-inbox-empty-state h3{margin:0;text-align:center}
-#app.explore-view .explore-inbox-empty-state p{
-  max-width:300px;
-  margin:12px 0 0;
-  text-align:center;
-}
+#app.explore-view .explore-inbox-empty-state p{max-width:270px;margin:10px 0 0;text-align:center}
 #app.explore-view .explore-actions{gap:clamp(16px,4vw,22px)}
 @media(max-height:700px){
-  #app.explore-view .explore-inbox-empty-state{min-height:calc(100dvh - 205px)}
   #app.explore-view .explore-actions{gap:clamp(13px,3vw,18px)}
 }
 @media(max-width:360px){
