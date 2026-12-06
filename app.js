@@ -648,19 +648,63 @@ function exploreMessagePickerHTML() {
   const options = ["Hey! I'd love to get to know you. 👋", "Hi! How's your day going?", "You seem interesting. Want to connect?", "What's something that always makes you smile? 😊", "I'd love to learn about your culture.", "Hey! What do you enjoy doing in your free time?", "Hi! Always happy to make new friends.", "Your profile caught my attention. 😊", "Would you like to have a friendly chat?", "Hello! Sending positive vibes your way. ✨"];
   return '<div class="explore-message-overlay"><section class="explore-message-sheet"><button class="explore-message-close" onclick="closeExploreMessagePicker()">×</button><p class="explore-dashboard-kicker">START A CONVERSATION</p><h2>Choose a message</h2><p class="explore-cost-note">Each message costs <strong>10 coins</strong>. Your balance: <strong>💰 ' + Number(state.coins || 0) + '</strong></p>' + options.map((m,i) => '<button class="explore-message-option" onclick="sendExploreMessage(' + i + ')" ' + (Number(state.coins || 0) < 10 || exploreState.submitting ? 'disabled' : '') + '>' + escapeHTML(m) + '<span>›</span></button>').join('') + '</section></div>';
 }
-function exploreMessageSentHTML() { return '<div class="explore-message-sent"><p>💌 Message sent successfully · 10 coins deducted</p><p class="explore-cost-note">A chat invitation costs 50 coins. The recipient is charged 50 coins only if the chat connects successfully. If it fails, expires or is declined, your 50 coins are refunded.</p><button onclick="sendExploreChatRequest()" ' + (Number(state.coins || 0) < 50 || exploreState.submitting ? 'disabled' : '') + '>Send Chat Invitation · 50 coins</button><button class="explore-message-dismiss" onclick="exploreState.messageSentTo=null;render()">Maybe later</button></div>'; }
 async function sendExploreMessage(messageKey) {
-  const profile = exploreState.profiles[0]; if (!profile || exploreState.submitting) return;
+  const profile = exploreState.profiles[0];
+  if (!profile || exploreState.submitting) return;
+
   exploreState.submitting = true;
-  try { const response = await fetch(CALL_API + "/api/explore/messages", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId: profile.user_id, messageKey }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || (response.status === 409 ? "You need 10 coins to send a message." : "Message could not be sent.")); state.coins = Number(data.coins ?? state.coins); exploreState.messagePickerOpen = false; exploreState.messageSentTo = profile.user_id; }
-  catch (err) { alert(err.message || "Message could not be sent."); }
-  finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
-}
-async function sendExploreChatRequest() {
-  const targetId = exploreState.messageSentTo; if (!targetId || exploreState.submitting) return; exploreState.submitting = true;
-  try { const response = await fetch(CALL_API + "/api/explore/chat-requests", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData }, body: JSON.stringify({ targetId }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || "Chat request could not be sent."); state.coins = Number(data.coins ?? state.coins); exploreState.messageSentTo = null; alert("Chat request sent through Telegram. Waiting for acceptance."); }
-  catch (err) { alert(err.message || "Chat request could not be sent."); }
-  finally { exploreState.submitting = false; if (state.screen === "explore-profiles") render(); }
+  let reloadProfiles = false;
+
+  try {
+    const response = await fetch(CALL_API + "/api/explore/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": tg.initData
+      },
+      body: JSON.stringify({ targetId: profile.user_id, messageKey })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || (response.status === 409
+        ? "You need 10 coins to send a message."
+        : "Message could not be sent."));
+    }
+
+    state.coins = Number(data.coins ?? Math.max(0, Number(state.coins || 0) - 10));
+    if (state.account) state.account.coins = state.coins;
+    exploreState.messagePickerOpen = false;
+    exploreState.messageSentTo = null;
+
+    if (exploreState.photoUrl) URL.revokeObjectURL(exploreState.photoUrl);
+    exploreState.photoUrl = "";
+    exploreState.profiles.shift();
+
+    if (exploreState.profiles.length) {
+      const next = exploreState.profiles[0];
+      const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
+      const photoResponse = await fetch(
+        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+        { headers: { "X-Telegram-Init-Data": tg.initData } }
+      );
+
+      if (photoResponse.ok) {
+        exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
+      } else {
+        exploreState.error = "Your message was sent. Please refresh Explore to load the next profile.";
+      }
+    } else {
+      reloadProfiles = true;
+    }
+  } catch (err) {
+    alert(err.message || "Message could not be sent.");
+  } finally {
+    exploreState.submitting = false;
+    if (state.screen === "explore-profiles") {
+      if (reloadProfiles) await loadExplore();
+      else render();
+    }
+  }
 }
 
 async function loadExploreInbox() {
@@ -710,7 +754,7 @@ async function sendExploreInboxChatRequest(){
   if(Number(state.coins||0)<50){alert("You need at least 50 coins to send this chat invitation.");return;}
   exploreState.submitting=true;
   try{
-    const r=await fetch(CALL_API+"/api/explore/chat-requests",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg.initData},body:JSON.stringify({targetId:m.sender_id})});
+    const r=await fetch(CALL_API+"/api/explore/chat-requests",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg.initData},body:JSON.stringify({targetId:m.sender_id,messageId:m.id})});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||"Chat invitation could not be sent.");
     state.coins=Number(d.coins??state.coins);exploreState.inboxInvitationSent=true;
     alert("Chat invitation sent. 50 coins deducted. If the connection fails, expires or is declined, your 50 coins will be refunded.");
@@ -724,7 +768,7 @@ function exploreMessageDetailScreen(){
   const photo=exploreState.inboxPhotoUrl?'<div class="explore-inbox-photo-wrap"><img src="'+exploreState.inboxPhotoUrl+'" alt="Sender profile photo"><button type="button" onclick="closeExploreInboxPhoto()">Close Photo</button></div>':'';
   const photoButton=exploreState.inboxPhotoUrl?'':'<button type="button" class="explore-inbox-action" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'>'+(exploreState.inboxPhotoLoading?'Loading Photo...':'View Profile Photo')+'</button>';
   const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Send Chat Invitation · 50 coins</button>';
-  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE MESSAGE</p><h1>'+escapeHTML(sender)+'</h1><p>Sent you a message</p></div><div class="explore-inbox-message-card">'+escapeHTML(m.message_text||"")+'</div><div class="explore-message-balance">Your balance <strong>💰 '+Number(state.coins||0)+'</strong></div>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Your invitation costs 50 coins. The recipient is charged 50 coins only if the chat connects successfully. If they decline, the request expires, or connection fails, your 50 coins are refunded.</p></section>'+bottomNav();
+  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE MESSAGE</p><h1>'+escapeHTML(sender)+'</h1><p>Sent you a message</p></div><div class="explore-inbox-message-card">'+escapeHTML(m.message_text||"")+'</div><div class="explore-message-balance">Your balance <strong>💰 '+Number(state.coins||0)+'</strong></div>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Your invitation costs 50 coins. If they decline, the request expires, or the chat fails to connect, your 50 coins are refunded.</p></section>'+bottomNav();
 }
 async function loadExploreDashboard() {
   if (state.screen !== "explore" || exploreState.dashboardLoading || exploreState.dashboardLoaded) return;
