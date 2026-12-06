@@ -673,6 +673,8 @@ async function sendExploreMessage(messageKey) {
 
     state.coins = Number(data.coins ?? Math.max(0, Number(state.coins || 0) - 10));
     if (state.account) state.account.coins = state.coins;
+    if (tg?.showAlert) tg.showAlert("Message sent successfully.");
+    else alert("Message sent successfully.");
     exploreState.messagePickerOpen = false;
     exploreState.messageSentTo = null;
 
@@ -730,7 +732,7 @@ function exploreInboxScreen(){
   let content="";
   if(exploreState.inboxLoading) content='<div class="explore-inbox-empty">Loading your messages...</div>';
   else if(exploreState.inboxError) content='<div class="explore-inbox-empty"><p>'+escapeHTML(exploreState.inboxError)+'</p><button class="explore-inbox-action" onclick="refreshExploreInbox()">Try Again</button></div>';
-  else if(!exploreState.inboxMessages.length) content='<div class="explore-inbox-empty"><div>💌</div><h3>No messages yet</h3><p>Predefined messages you receive from other people will appear here.</p></div>';
+  else if(!exploreState.inboxMessages.length) content='<div class="explore-inbox-empty explore-inbox-empty-state"><div>💌</div><h3>No messages yet</h3><p>Predefined messages you receive from other people will appear here.</p></div>';
   else content='<div class="explore-inbox-list">'+exploreState.inboxMessages.map(m=>{
     const sender=String(m.sender_first_name||"").trim()||"Stranger";
     const date=m.created_at?new Date(m.created_at).toLocaleString():"";
