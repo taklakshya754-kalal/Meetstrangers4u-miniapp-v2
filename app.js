@@ -843,8 +843,8 @@ function funZoneScreen() {
 
         <span class="funzone-reward-preview" aria-label="Winner rewards: First prize 100 coins, second prize 50 coins">
           <span class="funzone-reward-heading">🏆 WIN REWARDS</span>
-          <span class="funzone-reward-row"><span>🥇 1st Prize</span><strong>100 Coins 💰</strong></span>
-          <span class="funzone-reward-row"><span>🥈 2nd Prize</span><strong>50 Coins 💰</strong></span>
+          <span class="funzone-reward-row"><span>🥇 1st Prize</span><strong>100 <span class="funzone-reward-coins">Coins</span> 💰</strong></span>
+          <span class="funzone-reward-row"><span>🥈 2nd Prize</span><strong>50 <span class="funzone-reward-coins">Coins</span> 💰</strong></span>
         </span>
 
       </button>
