@@ -755,7 +755,7 @@ function exploreInboxScreen(){
     const date=m.created_at?new Date(m.created_at).toLocaleString():"";
     return '<button type="button" class="explore-inbox-item" onclick="openExploreInboxMessage(\''+escapeHTML(String(m.id))+'\')"><span class="explore-inbox-avatar">💬</span><span class="explore-inbox-copy"><strong>'+escapeHTML(sender)+'</strong><span>'+escapeHTML(m.message_text||"")+'</span><small>'+escapeHTML(date)+'</small></span><span class="explore-inbox-chevron">›</span></button>';
   }).join("")+'</div>';
-  return header()+'<section class="panel explore-dashboard-panel explore-inbox-panel"><div class="explore-inbox-heading"><p class="explore-dashboard-kicker">YOUR EXPLORE</p><h1>Messages received</h1><p>View a message, see the sender profile, or invite them to chat.</p></div>'+content+'</section>'+bottomNav();
+  return header()+'<section class="panel explore-dashboard-panel explore-inbox-panel"><div class="explore-inbox-heading"><p class="explore-dashboard-kicker">YOUR EXPLORE</p><h1>Messages received</h1><p>View a message, see the sender profile, or invite them to chat.</p></div><div class="explore-inbox-content">'+content+'</div></section>'+bottomNav();
 }
 async function viewExploreInboxPhoto(){
   const m=exploreState.selectedInboxMessage;if(!m||exploreState.inboxPhotoLoading||exploreState.inboxPhotoUrl)return;
