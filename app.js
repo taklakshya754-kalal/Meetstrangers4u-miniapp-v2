@@ -782,7 +782,7 @@ async function sendExploreInboxChatRequest(){
 }
 function exploreMessageDetailScreen(){
   const m=exploreState.selectedInboxMessage;
-  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\\'explore-inbox\\')">Back to Inbox</button></section>';
+  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\'explore-inbox\')">Back to Inbox</button></section>';
   const sender=String(m.sender_first_name||m.sender_name||"").trim()||"Stranger";
   const country=String(m.sender_country||m.country_name||m.country||"").trim();
   const ageValue=m.sender_age??m.age;
