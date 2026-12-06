@@ -752,6 +752,19 @@
 }
 #app.explore-view .explore-inbox-empty-state h3{margin:0;text-align:center}
 #app.explore-view .explore-inbox-empty-state p{max-width:270px;margin:10px 0 0;text-align:center}
+
+/* Expand only the empty inbox card to fill the available inbox panel */
+#app.explore-view .explore-inbox-panel:has(.explore-inbox-empty-state){
+  min-height:calc(100svh - 210px);
+}
+#app.explore-view .explore-inbox-panel .explore-inbox-empty-state{
+  flex:1 1 auto;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  padding:38px 24px;
+}
 #app.explore-view .explore-actions{gap:clamp(24px,6vw,33px)}
 @media(max-height:700px){
   #app.explore-view .explore-actions{gap:clamp(19.5px,4.5vw,27px)}
