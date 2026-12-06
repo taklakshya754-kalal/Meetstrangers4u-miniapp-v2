@@ -782,16 +782,15 @@ async function sendExploreInboxChatRequest(){
 }
 function exploreMessageDetailScreen(){
   const m=exploreState.selectedInboxMessage;
-  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(\'explore-inbox\')">Back to Inbox</button></section>';
+  if(!m)return header()+'<section class="panel explore-dashboard-panel"><p>Message not found.</p><button class="explore-inbox-action" onclick="navigate(&quot;explore-inbox&quot;)">Back to Inbox</button></section>';
   const sender=String(m.sender_first_name||m.sender_name||"").trim()||"Stranger";
   const country=String(m.sender_country||m.country_name||m.country||"").trim();
   const ageValue=m.sender_age??m.age;
   const age=ageValue!==undefined&&ageValue!==null&&String(ageValue).trim()!==""?String(ageValue).trim():"";
   const profileDetails=[country,age?(age+" years"):""].filter(Boolean).map(escapeHTML).join(" · ");
-  const photo=exploreState.inboxPhotoUrl?'<div class="explore-inbox-photo-wrap"><img src="'+exploreState.inboxPhotoUrl+'" alt="Sender profile photo"></div>':'';
-  const photoButton=exploreState.inboxPhotoUrl?'':'<button type="button" class="explore-inbox-action explore-inbox-photo-button" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'>'+(exploreState.inboxPhotoLoading?'Loading Photo...':'View Profile Photo')+'</button>';
-  const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Start One-on-One Chat · 50 coins</button>';
-  return header()+'<section class="panel explore-dashboard-panel explore-message-detail"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE PROFILE</p><h1>'+escapeHTML(sender)+'</h1>'+(profileDetails?'<p class="explore-message-profile-details">'+profileDetails+'</p>':'<p class="explore-message-profile-details">Profile details unavailable</p>')+'</div>'+photoButton+photo+invite+'<p class="explore-inbox-terms">Your invitation costs 50 coins. If they decline, the request expires, or the chat fails to connect, your 50 coins are refunded.</p></section>'+bottomNav();
+  const photo=exploreState.inboxPhotoUrl?'<div class="explore-profile-photo-frame"><img src="'+exploreState.inboxPhotoUrl+'" alt="Profile photo of '+escapeHTML(sender)+'"></div>':'<button type="button" class="explore-profile-photo-placeholder" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'><span class="explore-profile-photo-icon">◎</span><strong>'+(exploreState.inboxPhotoLoading?'Loading photo…':'View profile photo')+'</strong><small>Tap to reveal their photo</small></button>';
+  const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Start One-on-One Chat <span>· 50 coins</span></button>';
+  return header()+'<section class="panel explore-dashboard-panel explore-message-detail explore-profile-detail-card"><div class="explore-message-detail-heading"><p class="explore-dashboard-kicker">EXPLORE PROFILE</p><h1>'+escapeHTML(sender)+'</h1><p class="explore-message-profile-details">'+(profileDetails||'Country and age not provided')+'</p></div>'+photo+'<div class="explore-profile-detail-actions">'+invite+'<p class="explore-inbox-terms">50 coins are charged only for the invitation. If they decline, it expires, or the chat fails to connect, your coins are refunded.</p></div></section>'+bottomNav();
 }
 async function loadExploreDashboard() {
   if (state.screen !== "explore" || exploreState.dashboardLoading || exploreState.dashboardLoaded) return;
