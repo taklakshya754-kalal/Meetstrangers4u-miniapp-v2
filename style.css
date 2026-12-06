@@ -1914,3 +1914,21 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app .explore-inbox-panel,#app .explore-message-detail{height:auto;max-height:none;min-height:calc(100svh - 145px)}
   #app .explore-inbox-empty{min-height:210px}
 }
+
+/* Responsive foundation: preserve the existing 520px app canvas and center it
+   on wider screens; use the small viewport as the stable minimum baseline. */
+html{
+  min-height:100%;
+}
+body{
+  min-height:100svh;
+}
+#app{
+  width:100%;
+  margin-inline:auto;
+}
+@supports (min-height:100dvh){
+  body{
+    min-height:100dvh;
+  }
+}
