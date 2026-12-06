@@ -648,6 +648,24 @@ function exploreMessagePickerHTML() {
   const options = ["Hey! I'd love to get to know you. 👋", "Hi! How's your day going?", "You seem interesting. Want to connect?", "What's something that always makes you smile? 😊", "I'd love to learn about your culture.", "Hey! What do you enjoy doing in your free time?", "Hi! Always happy to make new friends.", "Your profile caught my attention. 😊", "Would you like to have a friendly chat?", "Hello! Sending positive vibes your way. ✨"];
   return '<div class="explore-message-overlay"><section class="explore-message-sheet"><button class="explore-message-close" onclick="closeExploreMessagePicker()">×</button><p class="explore-dashboard-kicker">START A CONVERSATION</p><h2>Choose a message</h2><p class="explore-cost-note">Each message costs <strong>10 coins</strong>. Your balance: <strong>💰 ' + Number(state.coins || 0) + '</strong></p>' + options.map((m,i) => '<button class="explore-message-option" onclick="sendExploreMessage(' + i + ')" ' + (Number(state.coins || 0) < 10 || exploreState.submitting ? 'disabled' : '') + '>' + escapeHTML(m) + '<span>›</span></button>').join('') + '</section></div>';
 }
+function showExploreMessageSuccessToast() {
+  const previous = document.getElementById("explore-message-success-toast");
+  if (previous) previous.remove();
+
+  const toast = document.createElement("div");
+  toast.id = "explore-message-success-toast";
+  toast.className = "explore-message-success-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.innerHTML = '<span class="explore-message-success-icon">💌</span><span><strong>Message sent successfully!</strong><small>Your message is on its way ✨</small></span>';
+  document.body.appendChild(toast);
+
+  window.setTimeout(() => {
+    toast.classList.add("is-hiding");
+    window.setTimeout(() => toast.remove(), 260);
+  }, 2600);
+}
+
 async function sendExploreMessage(messageKey) {
   const profile = exploreState.profiles[0];
   if (!profile || exploreState.submitting) return;
@@ -673,8 +691,7 @@ async function sendExploreMessage(messageKey) {
 
     state.coins = Number(data.coins ?? Math.max(0, Number(state.coins || 0) - 10));
     if (state.account) state.account.coins = state.coins;
-    if (tg?.showAlert) tg.showAlert("Message sent successfully.");
-    else alert("Message sent successfully.");
+    showExploreMessageSuccessToast();
     exploreState.messagePickerOpen = false;
     exploreState.messageSentTo = null;
 
