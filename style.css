@@ -2057,3 +2057,39 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 }
 .call-wave-blue,.call-wave-purple{opacity:.28 !important}
 
+/* Home screen unified deep-indigo surface sampled from the user's marked area */
+#app:has(.premium-intro){
+  background:#080D29 !important;
+}
+#app:has(.premium-intro) .premium-intro,
+#app:has(.premium-intro) .premium-call-card,
+#app:has(.premium-intro) .premium-call-card.partner,
+#app:has(.premium-intro) .premium-call-card.premium-video-card{
+  background:linear-gradient(135deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+  border:1px solid rgba(105,119,218,.62) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 8px 22px rgba(2,5,25,.20) !important;
+}
+#app:has(.premium-intro) .premium-intro{
+  background:radial-gradient(ellipse at 88% 48%,rgba(75,83,174,.17),transparent 42%),linear-gradient(135deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+}
+#app:has(.premium-intro) .premium-call-icon,
+#app:has(.premium-intro) .premium-video-card .premium-call-icon{
+  background:linear-gradient(145deg,#668FE2 0%,#405BB9 58%,#443B91 100%) !important;
+  border-color:rgba(174,190,255,.58) !important;
+  box-shadow:0 3px 13px rgba(73,94,190,.20),inset 0 1px 4px rgba(255,255,255,.20) !important;
+}
+#app:has(.premium-intro) .premium-call-divider,
+#app:has(.premium-intro) .premium-video-card .premium-call-divider{
+  background:rgba(157,171,239,.32) !important;
+}
+#app:has(.premium-intro) .premium-call-copy small,
+#app:has(.premium-intro) .premium-video-card .premium-call-copy small{color:#D0D8F6 !important}
+#app:has(.premium-intro) .premium-call-arrow,
+#app:has(.premium-intro) .premium-video-card .premium-call-arrow{
+  color:#E1E5FF !important;background:rgba(89,103,193,.18) !important;border-color:rgba(153,164,236,.35) !important;
+}
+#app:has(.premium-intro) .bottom-nav{
+  background:rgba(8,13,41,.98) !important;
+  border-top-color:rgba(112,127,215,.28) !important;
+}
+
