@@ -2196,3 +2196,65 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   filter:drop-shadow(0 1px 3px rgba(20,35,90,.22)) !important;
 }
 
+/* Premium home polish — consistent surfaces, restrained lighting, clear hierarchy */
+#app.home-view .premium-intro,
+#app.home-view .premium-call-card,
+#app.home-view .premium-call-card.partner,
+#app.home-view .premium-call-card.premium-video-card{
+  background:linear-gradient(135deg,#151B4C 0%,#171C50 58%,#1D194B 100%) !important;
+  border:1px solid rgba(111,128,211,.58) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 7px 20px rgba(2,6,28,.18) !important;
+}
+#app.home-view .premium-intro{
+  background:
+    radial-gradient(ellipse at 82% 42%,rgba(91,121,224,.16),transparent 39%),
+    linear-gradient(135deg,#151B4C 0%,#171C50 58%,#1D194B 100%) !important;
+}
+#app.home-view .globe-core,
+#app.home-view .premium-call-icon,
+#app.home-view .premium-video-card .premium-call-icon{
+  background:linear-gradient(145deg,#7199E8 0%,#4B70C8 56%,#45418E 100%) !important;
+  color:#F4F8FF !important;
+  border:1px solid rgba(185,204,255,.66) !important;
+  box-shadow:0 0 0 4px rgba(104,139,225,.09),0 5px 15px rgba(24,48,112,.22),inset 0 1px 5px rgba(255,255,255,.24) !important;
+}
+#app.home-view .globe-core svg{
+  stroke:#F4F8FF !important;
+  color:#F4F8FF !important;
+  filter:none !important;
+}
+#app.home-view .globe-orbit{
+  border-color:rgba(157,170,232,.52) !important;
+  box-shadow:0 0 5px rgba(105,126,207,.14) !important;
+}
+#app.home-view .globe-orbit-two{
+  border-color:rgba(142,166,235,.28) !important;
+}
+#app.home-view .globe-star{color:#C7B9F0;text-shadow:0 0 7px rgba(157,139,220,.34)}
+#app.home-view .premium-call-divider,
+#app.home-view .premium-video-card .premium-call-divider{
+  background:rgba(159,174,231,.30) !important;
+}
+#app.home-view .premium-call-copy strong{color:#F5F7FF;letter-spacing:-.3px}
+#app.home-view .premium-call-copy small,
+#app.home-view .premium-video-card .premium-call-copy small{color:#CAD4F0 !important}
+#app.home-view .premium-call-arrow,
+#app.home-view .premium-video-card .premium-call-arrow{
+  color:#E6ECFF !important;
+  background:rgba(101,119,190,.17) !important;
+  border:1px solid rgba(159,176,236,.35) !important;
+}
+#app.home-view .call-wave-blue,
+#app.home-view .call-wave-purple{opacity:.22 !important}
+#app.home-view .bottom-nav{
+  background:rgba(8,13,38,.97) !important;
+  border-color:rgba(103,121,202,.38) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+#app.home-view .nav-item{color:#C4CDE8}
+#app.home-view .nav-item.active{
+  background:linear-gradient(145deg,#4325A6 0%,#2C1B78 100%) !important;
+  box-shadow:0 0 13px rgba(104,77,219,.25),inset 0 1px 0 rgba(255,255,255,.13) !important;
+}
+#app.home-view .nav-item.active:after{box-shadow:0 0 6px rgba(177,145,255,.48)}
+
