@@ -2093,3 +2093,22 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   border-top-color:rgba(112,127,215,.28) !important;
 }
 
+/* Harmonize the hero globe with the deep-indigo home palette */
+#app.home-view .globe-core{
+  color:#D8E1FF !important;
+  background:radial-gradient(circle at 32% 25%,#7185C8 0%,#46579F 43%,#30366F 78%,#20234F 100%) !important;
+  border-color:rgba(157,173,231,.62) !important;
+  box-shadow:0 0 20px rgba(88,104,180,.28),inset -9px -10px 18px rgba(15,18,57,.40),inset 5px 5px 12px rgba(255,255,255,.16) !important;
+}
+#app.home-view .globe-orbit{
+  border-color:rgba(158,151,220,.62) !important;
+  box-shadow:0 0 7px rgba(117,111,190,.18) !important;
+}
+#app.home-view .globe-orbit-two{
+  border-color:rgba(130,151,211,.30) !important;
+}
+#app.home-view .globe-star{
+  color:#C4B9F0 !important;
+  text-shadow:0 0 7px rgba(155,143,219,.38) !important;
+}
+
