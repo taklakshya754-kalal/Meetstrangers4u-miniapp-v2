@@ -2161,3 +2161,25 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   box-shadow:0 0 7px rgba(73,94,190,.14) !important;
 }
 
+/* FINAL FIX: target the actual hero globe element and match Voice Calling badge */
+#app.home-view .intro-globe .globe-core{
+  background:radial-gradient(circle at 35% 25%,#70DFFF 0%,#1679F7 54%,#1839A9 100%) !important;
+  color:#E5F7FF !important;
+  border:1px solid #72D8FF !important;
+  box-shadow:0 0 0 5px rgba(50,176,255,.14),0 0 24px rgba(33,173,255,.45),inset 0 2px 7px rgba(255,255,255,.42) !important;
+}
+#app.home-view .intro-globe .globe-core svg{
+  width:72px !important;
+  height:72px !important;
+  stroke:#E5F7FF !important;
+  color:#E5F7FF !important;
+  stroke-width:1.8 !important;
+}
+#app.home-view .intro-globe .globe-orbit-one{
+  border-color:rgba(114,216,255,.62) !important;
+  box-shadow:0 0 10px rgba(33,173,255,.22) !important;
+}
+#app.home-view .intro-globe .globe-orbit-two{
+  border-color:rgba(114,216,255,.28) !important;
+}
+
