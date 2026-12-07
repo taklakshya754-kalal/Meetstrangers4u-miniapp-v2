@@ -2183,3 +2183,16 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   border-color:rgba(114,216,255,.28) !important;
 }
 
+/* Confirmed visual match: globe badge uses the same palette as Voice Calling */
+#app.home-view .intro-globe .globe-core{
+  background:linear-gradient(145deg,#668FE2 0%,#405BB9 58%,#443B91 100%) !important;
+  border:1px solid rgba(174,190,255,.58) !important;
+  box-shadow:0 3px 13px rgba(73,94,190,.20),inset 0 1px 4px rgba(255,255,255,.20) !important;
+  color:#F5FBFF !important;
+}
+#app.home-view .intro-globe .globe-core svg{
+  color:#F5FBFF !important;
+  stroke:#F5FBFF !important;
+  filter:drop-shadow(0 1px 3px rgba(20,35,90,.22)) !important;
+}
+
