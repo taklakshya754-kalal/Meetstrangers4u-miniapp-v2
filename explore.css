@@ -1170,3 +1170,23 @@
   #app.explore-view .explore-inbox-profile-photo{height:clamp(300px,54svh,520px)}
   #app.explore-view .explore-profile-detail-card{gap:11px;padding:13px}
 }
+
+/* Keep the inbox reveal placeholder and revealed photo in one identical frame */
+#app.explore-view .explore-inbox-photo-frame{
+  position:relative;isolation:isolate;width:100%;
+  height:clamp(390px,61svh,760px);min-height:0;flex:1 1 auto;
+  overflow:hidden;border:1px solid rgba(157,170,255,.34);
+  border-radius:28px;background:#080f29;
+  box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#app.explore-view .explore-inbox-photo-frame .explore-inbox-profile-photo,
+#app.explore-view .explore-inbox-photo-frame .explore-profile-photo-placeholder{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;
+  border:0;border-radius:0;box-shadow:none;
+}
+#app.explore-view .explore-inbox-photo-frame .explore-profile-photo-placeholder{
+  display:flex;align-items:center;justify-content:center;
+}
+@media(max-height:740px){
+  #app.explore-view .explore-inbox-photo-frame{height:clamp(300px,54svh,520px)}
+}
