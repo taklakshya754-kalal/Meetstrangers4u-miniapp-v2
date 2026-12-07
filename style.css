@@ -2112,3 +2112,32 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   text-shadow:0 0 7px rgba(155,143,219,.38) !important;
 }
 
+/* Hero globe: vivid, high-contrast blue-violet finish matching the call icons */
+#app:has(.premium-intro) .intro-globe .globe-core{
+  color:#FFFFFF !important;
+  background:radial-gradient(circle at 30% 24%,#8FE3FF 0%,#4DABF4 27%,#416DE0 58%,#5538B8 100%) !important;
+  border:1px solid rgba(191,225,255,.92) !important;
+  box-shadow:
+    0 0 0 7px rgba(76,132,244,.10),
+    0 0 28px rgba(65,145,255,.48),
+    0 0 52px rgba(107,75,222,.28),
+    inset 0 2px 10px rgba(255,255,255,.42),
+    inset -8px -12px 20px rgba(35,37,132,.24) !important;
+}
+#app:has(.premium-intro) .intro-globe .globe-core svg{
+  color:#F5FBFF !important;
+  stroke:#F5FBFF !important;
+  filter:drop-shadow(0 1px 4px rgba(20,54,130,.28));
+}
+#app:has(.premium-intro) .intro-globe .globe-orbit-one{
+  border-color:rgba(173,151,255,.82) !important;
+  box-shadow:0 0 10px rgba(130,106,244,.28) !important;
+}
+#app:has(.premium-intro) .intro-globe .globe-orbit-two{
+  border-color:rgba(104,190,255,.55) !important;
+}
+#app:has(.premium-intro) .intro-globe .globe-star{
+  color:#D9C7FF !important;
+  text-shadow:0 0 10px rgba(166,135,255,.65) !important;
+}
+
