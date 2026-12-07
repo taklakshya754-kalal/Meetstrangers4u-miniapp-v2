@@ -1969,3 +1969,61 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   filter:drop-shadow(0 0 7px rgba(112,166,255,.55));
 }
 
+/* Home screen finishing pass: quieter surfaces, clearer hierarchy, restrained accents */
+#app:has(.premium-intro){
+  background:
+    radial-gradient(ellipse at 12% 16%,rgba(54,112,220,.055),transparent 42%),
+    radial-gradient(ellipse at 88% 68%,rgba(111,75,196,.055),transparent 44%);
+}
+#app:has(.premium-intro) .coin-pill{
+  box-shadow:0 3px 14px rgba(65,105,205,.10);
+}
+#app:has(.premium-intro) .premium-call-card,
+#app:has(.premium-intro) .premium-call-card.partner,
+#app:has(.premium-intro) .premium-call-card.premium-video-card{
+  background:linear-gradient(125deg,#142D5C 0%,#172957 58%,#20234F 100%);
+  border:1px solid rgba(133,165,226,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 8px 22px rgba(2,8,28,.12);
+}
+#app:has(.premium-intro) .premium-call-card.premium-video-card{
+  background:linear-gradient(125deg,#1B285A 0%,#222653 58%,#29224F 100%);
+  border-color:rgba(163,139,219,.34);
+}
+#app:has(.premium-intro) .premium-call-icon,
+#app:has(.premium-intro) .premium-video-card .premium-call-icon{
+  background:linear-gradient(145deg,#79BDEB 0%,#477FD0 54%,#514AAB 100%);
+  border-color:rgba(192,216,248,.55);
+  box-shadow:0 4px 14px rgba(62,116,202,.18),inset 0 1px 4px rgba(255,255,255,.22);
+}
+#app:has(.premium-intro) .premium-video-card .premium-call-icon{
+  background:linear-gradient(145deg,#B29AE8 0%,#8268CE 56%,#574A9F 100%);
+  border-color:rgba(213,195,246,.52);
+  box-shadow:0 4px 14px rgba(117,88,190,.16),inset 0 1px 4px rgba(255,255,255,.20);
+}
+#app:has(.premium-intro) .premium-call-divider,
+#app:has(.premium-intro) .premium-video-card .premium-call-divider{
+  background:rgba(173,194,230,.28);
+}
+#app:has(.premium-intro) .premium-call-copy small,
+#app:has(.premium-intro) .premium-video-card .premium-call-copy small{color:#C5D3EA}
+#app:has(.premium-intro) .premium-call-arrow,
+#app:has(.premium-intro) .premium-video-card .premium-call-arrow{
+  color:#DCE7F8;
+  background:rgba(133,163,218,.09);
+  border-color:rgba(164,187,225,.25);
+}
+#app:has(.premium-intro) .call-wave-blue,
+#app:has(.premium-intro) .call-wave-purple{opacity:.22}
+#app:has(.premium-intro) .bottom-nav{
+  background:rgba(8,16,41,.97);
+  border-top-color:rgba(126,153,207,.20);
+  box-shadow:0 -5px 18px rgba(2,7,23,.14);
+}
+#app:has(.premium-intro) .nav-item.active{
+  color:#D9D0F7;
+  filter:none;
+}
+#app:has(.premium-intro) .nav-item.active .nav-symbol{
+  filter:drop-shadow(0 1px 3px rgba(125,151,220,.25));
+}
+
