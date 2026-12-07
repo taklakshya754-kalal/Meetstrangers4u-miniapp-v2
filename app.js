@@ -790,9 +790,9 @@ function exploreMessageDetailScreen(){
   const details=[age,country].filter(Boolean).map(escapeHTML).join(" · ");
   const likesValue=m.sender_like_count??m.like_count??m.likes_received??m.likes;
   const likes=likesValue!==undefined&&likesValue!==null&&Number.isFinite(Number(likesValue))?'<p class="explore-photo-likes">❤️ Liked by '+escapeHTML(String(Number(likesValue)))+' people</p>':"";
-  const photo=exploreState.inboxPhotoUrl
+  const photo='<div class="explore-inbox-photo-frame">'+(exploreState.inboxPhotoUrl
     ?'<div class="explore-inbox-profile-photo"><img src="'+exploreState.inboxPhotoUrl+'" alt="Profile photo of '+escapeHTML(sender)+'"><div class="explore-inbox-photo-shade"></div><div class="explore-inbox-photo-info"><h2>'+escapeHTML(sender)+'</h2>'+likes+(details?'<p>'+details+'</p>':'')+'</div></div>'
-    :'<button type="button" class="explore-profile-photo-placeholder" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'><span class="explore-profile-photo-icon">◎</span><strong>'+(exploreState.inboxPhotoLoading?'Loading photo…':'View profile photo')+'</strong><small>Tap to reveal their photo</small></button>';
+    :'<button type="button" class="explore-profile-photo-placeholder" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'><span class="explore-profile-photo-icon">◎</span><strong>'+(exploreState.inboxPhotoLoading?'Loading photo…':'View profile photo')+'</strong><small>Tap to reveal their photo</small></button>')+'</div>';
   const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Start One-on-One Chat <span>· 50 coins</span></button>';
   return header()+'<section class="panel explore-dashboard-panel explore-message-detail explore-profile-detail-card">'+photo+'<div class="explore-profile-detail-actions">'+invite+'<p class="explore-inbox-terms">50 coins are charged only for the invitation. If they decline, it expires, or the chat fails to connect, your coins are refunded.</p></div></section>'+bottomNav();
 }
