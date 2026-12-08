@@ -2323,3 +2323,62 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   border-color:rgba(102,207,255,.52) !important;
 }
 
+/* Elegant home globe: cleaner glass sphere, restrained orbital motion */
+#app.home-view .intro-globe .globe-core{
+  background:
+    radial-gradient(circle at 31% 23%,rgba(207,248,255,.98) 0%,rgba(132,215,255,.92) 13%,rgba(75,151,244,.96) 34%,rgba(54,91,202,.98) 62%,#302C83 100%) !important;
+  border:1px solid rgba(199,237,255,.88) !important;
+  box-shadow:
+    0 0 0 5px rgba(112,190,255,.08),
+    0 0 22px rgba(71,163,255,.30),
+    0 0 38px rgba(126,100,235,.16),
+    inset -13px -16px 24px rgba(15,29,99,.38),
+    inset 4px 5px 12px rgba(255,255,255,.30) !important;
+}
+#app.home-view .intro-globe .globe-core::before{
+  inset:0 !important;
+  border:0 !important;
+  background:
+    radial-gradient(ellipse at 27% 18%,rgba(255,255,255,.32),transparent 34%),
+    linear-gradient(125deg,transparent 35%,rgba(255,255,255,.08) 49%,transparent 62%) !important;
+  transform:none !important;
+}
+#app.home-view .intro-globe .globe-core::after{
+  width:52% !important;
+  height:24% !important;
+  left:8% !important;
+  top:7% !important;
+  background:rgba(231,251,255,.20) !important;
+  filter:blur(12px) !important;
+}
+#app.home-view .intro-globe .globe-core svg{
+  filter:drop-shadow(0 1px 3px rgba(14,39,105,.28)) !important;
+}
+#app.home-view .intro-globe .globe-orbit-one{
+  border-color:rgba(185,160,255,.48) !important;
+  box-shadow:0 0 7px rgba(145,116,255,.15) !important;
+  animation-duration:19s !important;
+}
+#app.home-view .intro-globe .globe-orbit-two{
+  border-color:rgba(120,218,255,.34) !important;
+  animation-duration:25s !important;
+}
+#app.home-view .intro-globe::before,
+#app.home-view .intro-globe::after{
+  border-width:1px !important;
+  border-color:rgba(129,205,255,.34) !important;
+  animation-duration:4.4s !important;
+}
+#app.home-view .intro-globe::after{
+  animation-delay:2.2s !important;
+  border-color:rgba(177,151,255,.28) !important;
+}
+/* Make the card sheen appear sooner and repeat more frequently */
+#app.home-view .premium-call-card::after{
+  animation-duration:4.8s !important;
+}
+@keyframes home-card-sheen{
+  0%,48%,100%{background-position:120% 0}
+  68%{background-position:-20% 0}
+}
+
