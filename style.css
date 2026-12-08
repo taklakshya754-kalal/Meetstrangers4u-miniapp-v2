@@ -2583,9 +2583,9 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   position:absolute;
   z-index:0;
   pointer-events:none;
-  width:128%;
-  height:190%;
-  left:30%;
+  width:145%;
+  height:205%;
+  left:8%;
   top:50%;
   transform:translateY(-50%);
   border-radius:50%;
