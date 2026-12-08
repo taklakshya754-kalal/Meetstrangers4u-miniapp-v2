@@ -2536,3 +2536,82 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .premium-call-card:active::after,
   #app.home-view .premium-call-card:focus-visible::after{animation:none !important;opacity:.35}
 }
+
+/* Home call cards: full-width liquid-glass depth, with text kept clear */
+#app.home-view .premium-call-card{
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(70,133,235,.22) 0%,rgba(70,133,235,.08) 38%,transparent 68%),
+    radial-gradient(ellipse at 18% 100%,rgba(104,76,205,.18),transparent 58%),
+    linear-gradient(135deg,#17245B 0%,#171D50 52%,#201B55 100%) !important;
+}
+#app.home-view .premium-call-card.premium-video-card{
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(117,125,231,.22) 0%,rgba(117,125,231,.08) 38%,transparent 68%),
+    radial-gradient(ellipse at 18% 100%,rgba(145,103,218,.17),transparent 58%),
+    linear-gradient(135deg,#1B2459 0%,#1A1D50 52%,#211B55 100%) !important;
+}
+#app.home-view .premium-call-card::before{
+  content:"" !important;
+  position:absolute;
+  z-index:0;
+  inset:-2px;
+  pointer-events:none;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse 105% 155% at 78% 54%,
+      rgba(122,190,255,.15) 0%,
+      rgba(111,161,255,.075) 34%,
+      rgba(159,142,255,.045) 54%,
+      transparent 72%),
+    linear-gradient(115deg,transparent 20%,rgba(202,231,255,.045) 48%,transparent 74%);
+  box-shadow:inset 0 1px 0 rgba(221,238,255,.09);
+  opacity:1;
+}
+#app.home-view .premium-call-card.premium-video-card::before{
+  background:
+    radial-gradient(ellipse 105% 155% at 78% 54%,
+      rgba(164,151,255,.17) 0%,
+      rgba(143,137,255,.075) 34%,
+      rgba(104,174,255,.045) 54%,
+      transparent 72%),
+    linear-gradient(115deg,transparent 20%,rgba(226,216,255,.045) 48%,transparent 74%);
+}
+#app.home-view .premium-call-card::after{
+  content:"" !important;
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  width:128%;
+  height:190%;
+  left:30%;
+  top:50%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  border:1px solid rgba(157,207,255,.16);
+  background:
+    radial-gradient(ellipse at 48% 48%,rgba(114,183,255,.075),rgba(95,141,235,.035) 48%,transparent 72%);
+  box-shadow:
+    inset 0 0 28px rgba(145,198,255,.045),
+    0 0 24px rgba(90,155,255,.055);
+  opacity:.9;
+  animation:home-liquid-glass-drift 9s ease-in-out infinite alternate;
+}
+#app.home-view .premium-call-card.premium-video-card::after{
+  border-color:rgba(192,174,255,.17);
+  background:radial-gradient(ellipse at 48% 48%,rgba(160,142,255,.08),rgba(115,134,235,.035) 48%,transparent 72%);
+  box-shadow:inset 0 0 28px rgba(191,169,255,.045),0 0 24px rgba(145,120,255,.055);
+  animation-delay:-3s;
+}
+#app.home-view .premium-call-card > *{
+  position:relative;
+  z-index:1;
+}
+@keyframes home-liquid-glass-drift{
+  from{transform:translate3d(-2%, -50%, 0) scale(.98)}
+  to{transform:translate3d(2%, -50%, 0) scale(1.025)}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.home-view .premium-call-card::after{animation:none !important}
+}
