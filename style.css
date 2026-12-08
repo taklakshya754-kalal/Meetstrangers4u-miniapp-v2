@@ -2268,3 +2268,58 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .premium-call-card::after{animation:none !important}
 }
 
+/* Premium globe refresh: dimensional latitude/longitude sphere */
+#app.home-view .intro-globe .globe-core{
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 30% 22%,rgba(177,241,255,.95) 0%,rgba(91,181,255,.92) 17%,rgba(48,111,220,.98) 48%,rgba(40,48,139,1) 78%,#28245F 100%) !important;
+  border:1px solid rgba(178,225,255,.92) !important;
+  box-shadow:
+    0 0 0 6px rgba(93,166,255,.10),
+    0 0 26px rgba(54,151,255,.42),
+    0 0 48px rgba(111,78,224,.25),
+    inset -12px -15px 22px rgba(13,27,94,.40),
+    inset 5px 5px 13px rgba(255,255,255,.28) !important;
+}
+#app.home-view .intro-globe .globe-core::before{
+  content:"";
+  position:absolute;
+  inset:7%;
+  border:1px solid rgba(205,244,255,.36);
+  border-radius:50%;
+  background:
+    linear-gradient(90deg,transparent 47%,rgba(213,247,255,.36) 49%,rgba(213,247,255,.36) 51%,transparent 53%),
+    linear-gradient(0deg,transparent 47%,rgba(213,247,255,.30) 49%,rgba(213,247,255,.30) 51%,transparent 53%),
+    radial-gradient(ellipse at center,transparent 40%,rgba(210,244,255,.25) 41%,transparent 42%);
+  transform:rotate(-17deg);
+  pointer-events:none;
+  z-index:0;
+}
+#app.home-view .intro-globe .globe-core::after{
+  content:"";
+  position:absolute;
+  width:42%;
+  height:18%;
+  left:13%;
+  top:9%;
+  border-radius:50%;
+  background:rgba(224,250,255,.26);
+  filter:blur(9px);
+  transform:rotate(-32deg);
+  pointer-events:none;
+  z-index:0;
+}
+#app.home-view .intro-globe .globe-core svg{
+  position:relative;
+  z-index:1;
+  filter:drop-shadow(0 1px 4px rgba(10,34,100,.35)) !important;
+}
+#app.home-view .intro-globe .globe-orbit-one{
+  border-color:rgba(181,151,255,.78) !important;
+  box-shadow:0 0 12px rgba(145,116,255,.30) !important;
+}
+#app.home-view .intro-globe .globe-orbit-two{
+  border-color:rgba(102,207,255,.52) !important;
+}
+
