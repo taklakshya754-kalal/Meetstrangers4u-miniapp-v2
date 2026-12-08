@@ -2382,3 +2382,65 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   68%{background-position:-20% 0}
 }
 
+/* Premium 3D liquid-wave detailing for home Voice and Video cards */
+#app.home-view .premium-call-card .call-wave-blue,
+#app.home-view .premium-call-card .call-wave-purple{
+  right:-3% !important;
+  bottom:-24% !important;
+  width:70% !important;
+  height:88% !important;
+  opacity:.72 !important;
+  border-radius:50% 0 0 0 !important;
+  background:
+    radial-gradient(ellipse at 72% 108%,rgba(116,211,255,.13) 0%,transparent 58%),
+    repeating-radial-gradient(ellipse at 72% 112%,
+      transparent 0 10px,
+      rgba(137,205,255,.38) 11px 12px,
+      transparent 13px 19px) !important;
+  filter:drop-shadow(0 -2px 4px rgba(91,174,255,.22));
+  transform-origin:72% 100%;
+  animation:liquidWaveDrift 8s ease-in-out infinite alternate !important;
+}
+#app.home-view .premium-call-card .call-wave-purple{
+  background:
+    radial-gradient(ellipse at 72% 108%,rgba(188,147,255,.15) 0%,transparent 58%),
+    repeating-radial-gradient(ellipse at 72% 112%,
+      transparent 0 10px,
+      rgba(180,155,255,.38) 11px 12px,
+      transparent 13px 19px) !important;
+  filter:drop-shadow(0 -2px 4px rgba(153,116,255,.24));
+  animation-duration:10s !important;
+}
+#app.home-view .premium-call-card::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  right:-8%;
+  bottom:-48%;
+  width:76%;
+  height:112%;
+  border:1px solid rgba(151,210,255,.16);
+  border-radius:50%;
+  box-shadow:0 -7px 18px rgba(93,164,255,.07),inset 0 1px 8px rgba(151,210,255,.05);
+  pointer-events:none;
+  animation:liquidWaveHalo 9s ease-in-out infinite alternate;
+}
+#app.home-view .premium-call-card.premium-video-card::before{
+  border-color:rgba(190,157,255,.17);
+  box-shadow:0 -7px 18px rgba(153,111,255,.08),inset 0 1px 8px rgba(190,157,255,.06);
+}
+@keyframes liquidWaveDrift{
+  0%{transform:translate3d(0,0,0) scaleY(.96)}
+  50%{transform:translate3d(-5px,-3px,0) scaleY(1.03)}
+  100%{transform:translate3d(3px,-6px,0) scaleY(.98)}
+}
+@keyframes liquidWaveHalo{
+  0%{transform:translate3d(0,0,0) scale(.97);opacity:.45}
+  100%{transform:translate3d(-5px,-5px,0) scale(1.04);opacity:.85}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.home-view .premium-call-card .call-wave-blue,
+  #app.home-view .premium-call-card .call-wave-purple,
+  #app.home-view .premium-call-card::before{animation:none !important}
+}
+
