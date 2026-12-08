@@ -2479,3 +2479,60 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .premium-call-card .call-wave-purple{animation:none !important}
 }
 
+
+/* Premium tap water-glass interaction for home call cards */
+#app.home-view .premium-call-card .call-wave-blue,
+#app.home-view .premium-call-card .call-wave-purple{
+  display:none !important;
+}
+#app.home-view .premium-call-card::before{
+  content:"" !important;
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  opacity:.58;
+  background:
+    radial-gradient(ellipse at 82% 112%,rgba(81,177,255,.19),transparent 43%),
+    radial-gradient(ellipse at 70% 100%,rgba(164,133,255,.10),transparent 56%);
+  transition:opacity .25s ease;
+}
+#app.home-view .premium-video-card::before{
+  background:
+    radial-gradient(ellipse at 82% 112%,rgba(135,151,255,.20),transparent 43%),
+    radial-gradient(ellipse at 70% 100%,rgba(190,151,255,.12),transparent 56%);
+}
+#app.home-view .premium-call-card::after{
+  content:none !important;
+}
+#app.home-view .premium-call-card:active::after,
+#app.home-view .premium-call-card:focus-visible::after{
+  content:"" !important;
+  position:absolute;
+  z-index:0;
+  inset:-35%;
+  pointer-events:none;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at center,transparent 0 25%,rgba(174,231,255,.22) 25.4% 25.8%,transparent 26.3% 39%,rgba(135,190,255,.18) 39.4% 39.8%,transparent 40.3% 54%,rgba(195,168,255,.14) 54.4% 54.8%,transparent 55.3%);
+  filter:blur(.25px) drop-shadow(0 0 10px rgba(92,174,255,.18));
+  animation:homeTapWaterRipple .82s cubic-bezier(.16,.72,.25,1) both;
+}
+#app.home-view .premium-video-card:active::after,
+#app.home-view .premium-video-card:focus-visible::after{
+  background:
+    radial-gradient(ellipse at center,transparent 0 25%,rgba(218,207,255,.22) 25.4% 25.8%,transparent 26.3% 39%,rgba(180,157,255,.18) 39.4% 39.8%,transparent 40.3% 54%,rgba(128,192,255,.14) 54.4% 54.8%,transparent 55.3%);
+  filter:blur(.25px) drop-shadow(0 0 10px rgba(160,125,255,.20));
+}
+#app.home-view .premium-call-card:active::before{
+  opacity:1;
+}
+@keyframes homeTapWaterRipple{
+  0%{transform:scale(.58) rotate(-8deg);opacity:0}
+  18%{opacity:.9}
+  100%{transform:scale(1.12) rotate(7deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.home-view .premium-call-card:active::after,
+  #app.home-view .premium-call-card:focus-visible::after{animation:none !important;opacity:.35}
+}
