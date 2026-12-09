@@ -2536,3 +2536,144 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .premium-call-card:active::after,
   #app.home-view .premium-call-card:focus-visible::after{animation:none !important;opacity:.35}
 }
+
+
+/* CALL AREA THEME ONLY — mirror approved home navy/indigo palette.
+   Deliberately scoped to Voice/Video screens; Explore, Game Zone and Profile are untouched. */
+body.call-options-screen-active #app.call-options-view,
+body.call-matching-screen-active #app,
+body:has(#app .partner-voice-clean) #app,
+body:has(#app .partner-video-clean) #app{
+  color:#F5F7FF;
+}
+body.call-options-screen-active #app.call-options-view .call-options-panel,
+body.call-matching-screen-active #app .call-flow-panel,
+body:has(#app .partner-voice-clean) #app .partner-voice-clean,
+body:has(#app .partner-video-clean) #app .partner-video-clean,
+body.call-options-screen-active #app.call-options-view .call-options-panel .compact-call-pricing{
+  color:#F5F7FF !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(75,83,174,.15),transparent 44%),
+    linear-gradient(135deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+  border:1px solid rgba(105,119,218,.55) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(2,5,25,.20) !important;
+}
+body.call-options-screen-active #app.call-options-view .call-screen-heading,
+body.call-options-screen-active #app.call-options-view .call-options-panel .compact-call-pricing,
+body.call-options-screen-active #app.call-options-view .call-option-card,
+body.call-matching-screen-active #app .matching-status,
+body.call-matching-screen-active #app .match-slots,
+body.call-matching-screen-active #app .call-flow-price,
+body:has(#app .partner-voice-clean) #app .partner-voice-pricing,
+body:has(#app .partner-video-clean) #app .partner-voice-pricing,
+body:has(#app .partner-voice-clean) #app .partner-voice-entry,
+body:has(#app .partner-video-clean) #app .partner-voice-entry{
+  color:#F5F7FF !important;
+  background:linear-gradient(135deg,rgba(25,32,91,.96),rgba(25,22,75,.96)) !important;
+  border:1px solid rgba(105,119,218,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 18px rgba(2,5,25,.14) !important;
+}
+body.call-options-screen-active #app.call-options-view .call-option-card .call-option-icon,
+body.call-matching-screen-active #app .call-flow-orbit,
+body:has(#app .partner-voice-clean) #app .partner-voice-entry .primary-button,
+body:has(#app .partner-video-clean) #app .partner-voice-entry .primary-button{
+  color:#F5FBFF !important;
+  background:linear-gradient(145deg,#668FE2 0%,#405BB9 58%,#443B91 100%) !important;
+  border:1px solid rgba(174,190,255,.58) !important;
+  box-shadow:0 3px 13px rgba(73,94,190,.20),inset 0 1px 4px rgba(255,255,255,.20) !important;
+}
+body.call-options-screen-active #app.call-options-view .page-title,
+body.call-matching-screen-active #app .page-title,
+body:has(#app .partner-voice-clean) #app .page-title,
+body:has(#app .partner-video-clean) #app .page-title,
+body.call-options-screen-active #app.call-options-view .call-option-copy strong,
+body.call-options-screen-active #app.call-options-view .call-screen-heading strong,
+body.call-matching-screen-active #app .call-partner-stage h2{
+  color:#F7F8FF !important;
+}
+body.call-options-screen-active #app.call-options-view .page-subtitle,
+body.call-options-screen-active #app.call-options-view .call-option-copy small,
+body.call-options-screen-active #app.call-options-view .call-option-extra,
+body.call-matching-screen-active #app .call-flow-panel p,
+body:has(#app .partner-voice-clean) #app .page-subtitle,
+body:has(#app .partner-video-clean) #app .page-subtitle,
+body:has(#app .partner-voice-clean) #app .partner-voice-price-row,
+body:has(#app .partner-video-clean) #app .partner-voice-price-row{
+  color:#C8D2EF !important;
+}
+body.call-options-screen-active #app.call-options-view input,
+body:has(#app .partner-voice-clean) #app input,
+body:has(#app .partner-video-clean) #app input{
+  color:#F5F7FF !important;
+  background:#0D1238 !important;
+  border-color:rgba(145,162,235,.38) !important;
+}
+body.call-options-screen-active #app.call-options-view .primary-button,
+body.call-matching-screen-active #app .secondary-button,
+body.call-options-screen-active #app.call-options-view .secondary-button{
+  color:#F5FBFF !important;
+  background:linear-gradient(110deg,#405BB9,#443B91) !important;
+  border:1px solid rgba(174,190,255,.42) !important;
+  box-shadow:0 5px 15px rgba(40,52,135,.22) !important;
+}
+body.call-options-screen-active #app.call-options-view .call-options-panel,
+body.call-matching-screen-active #app .call-flow-panel{
+  border-color:rgba(105,119,218,.55) !important;
+}
+body.call-matching-screen-active #app .match-avatar{
+  border-color:rgba(174,190,255,.58) !important;
+  background:linear-gradient(145deg,#405BB9,#443B91) !important;
+}
+body:has(#app .partner-voice-clean) #app .partner-voice-note,
+body:has(#app .partner-video-clean) #app .partner-voice-note{
+  color:#AEBCE0 !important;
+}
+body.call-options-screen-active #app.call-options-view .call-screen-icon,
+body.call-options-screen-active #app.call-options-view .call-option-arrow{
+  color:#E1E5FF !important;
+}
+body.call-matching-screen-active #app .call-flow-orbit svg{
+  color:#F5FBFF !important;
+  filter:drop-shadow(0 0 8px rgba(102,143,226,.35));
+}
+
+/* Connected voice/video call page — theme only, preserve media stage and controls */
+body:has(#app .active-call-screen) #app .active-call-screen{
+  color:#F5F7FF !important;
+  background:linear-gradient(145deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+  border-color:rgba(105,119,218,.58) !important;
+}
+body:has(#app .active-call-screen) #app .active-call-top,
+body:has(#app .active-call-screen) #app .call-billing-strip,
+body:has(#app .active-call-screen) #app .video-stage-placeholder{
+  color:#E1E5FF !important;
+  background:rgba(25,32,91,.78) !important;
+  border-color:rgba(105,119,218,.42) !important;
+}
+body:has(#app .active-call-screen) #app .call-partner-stage h2,
+body:has(#app .active-call-screen) #app .call-duration{
+  color:#F7F8FF !important;
+}
+body:has(#app .active-call-screen) #app .call-partner-stage p,
+body:has(#app .active-call-screen) #app .call-small-note{
+  color:#C8D2EF !important;
+}
+body:has(#app .active-call-screen) #app .end-call-button{
+  background:linear-gradient(110deg,#B83D65,#7E244F) !important;
+  border-color:rgba(255,150,180,.38) !important;
+}
+body:has(#app .call-ended-panel) #app .call-ended-panel,
+body:has(#app .call-unavailable-panel) #app .call-unavailable-panel{
+  color:#F5F7FF !important;
+  background:linear-gradient(135deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+  border-color:rgba(105,119,218,.55) !important;
+}
+body:has(#app .partner-call-join-overlay) .partner-call-join-card{
+  color:#F5F7FF !important;
+  background:linear-gradient(135deg,#141A50 0%,#13194B 58%,#191747 100%) !important;
+  border-color:rgba(105,119,218,.62) !important;
+}
+body:has(#app .partner-call-join-overlay) .partner-call-join-action{
+  color:#F5FBFF !important;
+  background:linear-gradient(110deg,#405BB9,#443B91) !important;
+}
