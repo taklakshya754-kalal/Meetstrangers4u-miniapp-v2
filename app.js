@@ -1658,7 +1658,7 @@ function showInsufficientCoinsPopup(requiredCoins = 100) {
   const modal = document.createElement("div");
   modal.id = "coin-shortage-modal";
   modal.className = "coin-modal-backdrop";
-  modal.innerHTML = '<div class="coin-modal" role="dialog" aria-modal="true" aria-labelledby="coin-modal-title"><div class="coin-modal-icon">💰</div><h3 id="coin-modal-title">Coins Finished</h3><p>Your coin balance is not enough to continue this call. You need at least ${Number(requiredCoins) || 100} coins. Watch an ad to earn more coins, then start another call.</p><button class="primary-button" onclick="closeCoinPopup(); navigate(&quot;earn&quot;)">▶ Watch Ad</button><button class="coin-modal-close" onclick="closeCoinPopup()">Maybe Later</button></div>';
+  modal.innerHTML = '<div class="coin-modal" role="dialog" aria-modal="true" aria-labelledby="coin-modal-title"><div class="coin-modal-icon">💰</div><h3 id="coin-modal-title">Coins Finished</h3><p>Your coin balance is not enough to continue this call. You need at least " + (Number(requiredCoins) || 100) + " coins. Watch an ad to earn more coins, then start another call.</p><button class="primary-button" onclick="closeCoinPopup(); navigate(&quot;earn&quot;)">▶ Watch Ad</button><button class="coin-modal-close" onclick="closeCoinPopup()">Maybe Later</button></div>';
   document.body.appendChild(modal);
 }
 
