@@ -2536,3 +2536,34 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .premium-call-card:active::after,
   #app.home-view .premium-call-card:focus-visible::after{animation:none !important;opacity:.35}
 }
+
+
+/* Subtle premium light sweep: left-to-right, then right-to-left every 3 seconds */
+#app.home-view .premium-call-card::after{
+  content:"" !important;
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(
+    108deg,
+    transparent 0%,
+    transparent 36%,
+    rgba(190,220,255,.025) 43%,
+    rgba(207,226,255,.16) 50%,
+    rgba(169,196,255,.055) 57%,
+    transparent 64%,
+    transparent 100%
+  ) !important;
+  background-size:230% 100% !important;
+  background-position:100% 0 !important;
+  animation:home-call-light-sweep 3s ease-in-out infinite alternate !important;
+}
+@keyframes home-call-light-sweep{
+  from{background-position:100% 0}
+  to{background-position:0% 0}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.home-view .premium-call-card::after{animation:none !important}
+}
