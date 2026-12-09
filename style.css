@@ -2824,3 +2824,37 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
   #app.home-view .intro-globe .globe-orbit-one,#app.home-view .intro-globe .globe-orbit-two,
   #app.home-view .premium-call-card::before,#app.home-view .premium-call-card::after{animation:none !important}
 }
+
+/* ORIGINAL HOME REFERENCE RESTORE — approved deep indigo palette */
+body.home-screen-active{background:#080D25!important;color:#F5F4FF!important}
+#app.home-view{background:transparent!important;color:#F5F4FF!important}
+#app.home-view .premium-intro{background:radial-gradient(circle at 84% 48%,rgba(130,119,225,.18),transparent 35%),linear-gradient(135deg,#1B2867 0%,#19245F 58%,#20235C 100%)!important;border-color:rgba(119,123,219,.82)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(91,100,190,.10)!important}
+#app.home-view .premium-intro .page-title{background:linear-gradient(100deg,#fff 10%,#EEE9FF 55%,#C4B7F0)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#app.home-view .premium-intro .page-subtitle{color:#D8DDF5!important}
+#app.home-view .intro-tagline{color:#C5D1F0!important}
+#app.home-view .intro-sparkle,#app.home-view .globe-star{color:#B8A9F1!important}
+#app.home-view .intro-globe .globe-core{color:#DCEBFF!important;background:radial-gradient(circle at 31% 23%,rgba(207,248,255,.98) 0%,rgba(132,215,255,.92) 13%,rgba(75,151,244,.96) 34%,rgba(54,91,202,.98) 62%,#302C83 100%)!important;border:1px solid rgba(199,237,255,.88)!important;box-shadow:0 0 0 5px rgba(112,190,255,.08),0 0 22px rgba(71,163,255,.30),0 0 38px rgba(126,100,235,.16),inset -13px -16px 24px rgba(15,29,99,.38),inset 4px 5px 12px rgba(255,255,255,.30)!important}
+#app.home-view .intro-globe .globe-core::before{inset:0!important;border:0!important;background:radial-gradient(ellipse at 27% 18%,rgba(255,255,255,.32),transparent 34%),linear-gradient(125deg,transparent 35%,rgba(255,255,255,.08) 49%,transparent 62%)!important;transform:none!important}
+#app.home-view .intro-globe .globe-core::after{width:52%!important;height:24%!important;left:8%!important;top:7%!important;background:rgba(231,251,255,.20)!important;filter:blur(12px)!important}
+#app.home-view .intro-globe .globe-orbit-one{border-color:rgba(185,160,255,.48)!important;box-shadow:0 0 7px rgba(145,116,255,.15)!important;transform:rotate(-28deg)!important;animation:home-orbit-drift 12s linear infinite!important}
+#app.home-view .intro-globe .globe-orbit-two{border-color:rgba(120,218,255,.34)!important;transform:rotate(34deg)!important;animation:home-orbit-counter 16s linear infinite!important}
+#app.home-view .premium-call-card,#app.home-view .premium-call-card.partner,#app.home-view .premium-call-card.premium-video-card{background:radial-gradient(ellipse at 18% 42%,rgba(76,101,194,.20),transparent 50%),linear-gradient(125deg,#142B63 0%,#111F52 56%,#21194F 100%)!important;border-color:rgba(105,119,194,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 12px rgba(75,83,170,.09)!important}
+#app.home-view .premium-call-icon,#app.home-view .premium-video-card .premium-call-icon{color:#E9E9FF!important;background:radial-gradient(circle at 35% 25%,#8799D8 0%,#5368B4 48%,#34316F 100%)!important;border-color:rgba(177,183,235,.72)!important;box-shadow:0 0 0 4px rgba(126,135,207,.09),0 0 12px rgba(91,101,183,.18),inset 0 2px 6px rgba(255,255,255,.20)!important}
+#app.home-view .premium-call-divider,#app.home-view .premium-video-card .premium-call-divider{background:rgba(164,171,226,.40)!important}
+#app.home-view .premium-call-copy strong{color:#F5F4FF!important}
+#app.home-view .premium-call-copy small{color:#D4DDF7!important}
+#app.home-view .premium-call-arrow,#app.home-view .premium-video-card .premium-call-arrow{color:#E7E6FF!important;background:rgba(92,100,174,.18)!important;border-color:rgba(157,164,225,.48)!important;box-shadow:none!important}
+#app.home-view .call-wave-blue,#app.home-view .call-wave-purple{opacity:.42!important;background:repeating-radial-gradient(ellipse at 70% 100%,transparent 0 7px,rgba(143,151,218,.30) 8px 9px,transparent 10px 14px)!important}
+#app.home-view .bottom-nav{background:rgba(12,17,43,.97)!important;border-color:rgba(83,95,157,.45)!important;box-shadow:0 -7px 22px rgba(0,0,0,.10)!important}
+#app.home-view .nav-item{color:#AEB8D5!important}
+#app.home-view .nav-item.active{color:#E0D5FF!important;background:linear-gradient(125deg,#4931A4 0%,#35227F 75%,#2D1D6A 100%)!important;box-shadow:0 0 15px rgba(124,92,207,.22),inset 0 1px 0 rgba(255,255,255,.12)!important}
+#app.home-view .nav-item.active:after{background:linear-gradient(90deg,#C6A9F4,#8DAEFF)!important;box-shadow:0 0 7px rgba(177,150,238,.45)!important}
+/* Original liquid-glass oval card + moving light */
+#app.home-view .premium-call-card::after{width:78%!important;height:116%!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;border-radius:50%!important;border:1px solid rgba(145,174,255,.12)!important;background:radial-gradient(ellipse at 52% 50%,rgba(105,143,224,.095),rgba(105,143,224,.035) 55%,transparent 78%)!important;box-shadow:inset 0 0 28px rgba(145,177,255,.045),0 0 20px rgba(90,130,220,.035)!important;opacity:.82!important;animation:home-liquid-glass-drift 9s ease-in-out infinite alternate!important}
+#app.home-view .premium-call-card::before{background:linear-gradient(115deg,transparent 20%,rgba(202,231,255,.07) 48%,transparent 74%)!important;background-size:220% 100%!important;animation:home-card-sheen 4.8s ease-in-out infinite!important}
+#app.home-view .premium-video-card::after{border-color:rgba(164,153,239,.13)!important}
+#app.home-view .premium-video-card::before{animation-delay:1.5s!important}
+@keyframes home-orbit-drift{from{rotate:0deg}to{rotate:360deg}}
+@keyframes home-orbit-counter{from{rotate:0deg}to{rotate:-360deg}}
+@keyframes home-liquid-glass-drift{from{transform:translate3d(-2%,-50%,0) scale(.98)}to{transform:translate3d(2%,-50%,0) scale(1.025)}}
+@keyframes home-card-sheen{0%,48%,100%{background-position:120% 0}68%{background-position:-20% 0}}
