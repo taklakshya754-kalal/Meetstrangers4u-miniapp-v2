@@ -239,3 +239,14 @@
 #td-setup-overlay.td-id-entry-focus #td-custom-invites small{display:none;}
 #td-setup-overlay.td-id-entry-focus #td-custom-invites .td-label{display:none;}
 #td-setup-overlay.td-id-entry-focus #td-custom-invites{padding:10px 0;border:0;background:none;}
+
+ 
+/* Compact live-game winner rewards card */
+.td-winner-rewards{padding:7px 10px;margin:6px 0;border-radius:13px}
+.td-winner-rewards-title{margin-bottom:3px}
+.td-winner-rewards .td-reward-row{padding:4px 2px;border-bottom:0}
+.td-winner-rewards .td-reward-row:last-of-type{border-bottom:0}
+.td-winner-rewards p{margin:3px 0 0}
+.td-winner-rewards .td-reward-selection-note{margin:4px 0 2px;padding:5px 7px}
+.td-bottle-wrap{height:136px;margin:5px 0 0}
+.td-selected{margin-bottom:8px}
