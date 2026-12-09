@@ -2690,18 +2690,20 @@ body.call-matching-screen-active .call-flow-panel>.secondary-button{margin-top:0
 }
 #app.home-view .premium-call-card::after,
 #app.home-view .premium-call-card.premium-video-card::after{
-  width:80% !important;
-  height:116% !important;
-  left:0 !important;
+  width:92% !important;
+  height:104% !important;
+  left:-2% !important;
   top:50% !important;
   border-color:rgba(145,174,255,.12) !important;
-  background:radial-gradient(ellipse at 52% 50%,rgba(105,143,224,.075),rgba(105,143,224,.025) 55%,transparent 78%) !important;
-  box-shadow:inset 0 0 28px rgba(145,177,255,.04),0 0 20px rgba(90,130,220,.03) !important;
-  animation:none !important;
+  background:radial-gradient(ellipse at 48% 50%,rgba(105,143,224,.085),rgba(105,143,224,.028) 58%,transparent 80%) !important;
+  box-shadow:inset 0 0 30px rgba(145,177,255,.045),0 0 22px rgba(90,130,220,.035) !important;
+  opacity:.84 !important;
+  animation:home-liquid-glass-drift 9s ease-in-out infinite alternate !important;
 }
 #app.home-view .premium-call-card.premium-video-card::after{
   border-color:rgba(164,153,239,.13) !important;
-  background:radial-gradient(ellipse at 52% 50%,rgba(142,128,220,.075),rgba(142,128,220,.025) 55%,transparent 78%) !important;
+  background:radial-gradient(ellipse at 48% 50%,rgba(142,128,220,.08),rgba(142,128,220,.028) 58%,transparent 80%) !important;
+  animation-delay:-3s !important;
 }
 #app.home-view .intro-globe .globe-orbit-one{
   transform:rotate(-28deg) !important;
