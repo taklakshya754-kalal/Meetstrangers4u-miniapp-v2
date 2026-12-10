@@ -2106,6 +2106,47 @@ function resumeRemoteAudioPlayback() {
 document.addEventListener("pointerdown", resumeRemoteAudioPlayback, true);
 document.addEventListener("keydown", resumeRemoteAudioPlayback, true);
 
+// Subtle tap sound for interactive controls across the Mini App.
+let uiTapAudioContext = null;
+let uiTapAudioReady = false;
+
+function playUiTapSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!uiTapAudioContext) uiTapAudioContext = new AudioContextClass();
+    if (uiTapAudioContext.state === "suspended") uiTapAudioContext.resume();
+
+    const now = uiTapAudioContext.currentTime;
+    const oscillator = uiTapAudioContext.createOscillator();
+    const gain = uiTapAudioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(920, now);
+    oscillator.frequency.exponentialRampToValueAtTime(620, now + 0.035);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+    oscillator.connect(gain);
+    gain.connect(uiTapAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.05);
+    uiTapAudioReady = true;
+  } catch (err) {
+    // Audio is optional; never interrupt the app if the device blocks it.
+  }
+}
+
+document.addEventListener("click", event => {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+  if (target.closest('button, a, [role="button"], [onclick], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], select, summary')) {
+    playUiTapSound();
+  }
+}, true);
+
 // INITIALIZE APP
 
 render();
