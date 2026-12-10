@@ -16,6 +16,7 @@
 
   // Premium, subtle synthesized game ambience and bottle-spin effects.
   let gameAudioContext = null, lobbyTuneTimer = null, lobbyTuneStep = 0;
+  const lobbyActiveOscillators = new Set();
   function getGameAudioContext() {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -40,6 +41,7 @@
       gain.gain.exponentialRampToValueAtTime(index ? 0.035 : 0.045, at + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
       osc.connect(gain); gain.connect(ctx.destination);
+      lobbyActiveOscillators.add(osc); osc.onended=()=>lobbyActiveOscillators.delete(osc);
       osc.start(at); osc.stop(at + 0.25);
     });
     const notes = [392, 493.88, 587.33, 783.99, 987.77];
@@ -52,6 +54,7 @@
       gain.gain.exponentialRampToValueAtTime(index === 4 ? 0.018 : 0.011, at + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + (index === 4 ? 0.55 : 0.34));
       osc.connect(gain); gain.connect(ctx.destination);
+      lobbyActiveOscillators.add(osc); osc.onended=()=>lobbyActiveOscillators.delete(osc);
       osc.start(at); osc.stop(at + (index === 4 ? 0.57 : 0.36));
     });
     lobbyTuneStep++;
@@ -64,6 +67,8 @@
   function stopLobbyTune() {
     if (lobbyTuneTimer) window.clearInterval(lobbyTuneTimer);
     lobbyTuneTimer = null;
+    lobbyActiveOscillators.forEach(osc=>{try{osc.stop();}catch(_){}});
+    lobbyActiveOscillators.clear();
   }
   function playBottleSpinSound(durationMs) {
     const ctx = getGameAudioContext();
@@ -367,7 +372,7 @@
       '<div class="td-kicker">LIVE GAME · ROUND '+Number(gameState.round||0)+'</div><div class="td-title">Truth <span>or</span> Dare</div>'+
       '<div class="td-game-status">'+esc(gameState.resultText||((phase==="spin")?"Ready for the next spin":phase==="choose"?"Choose your challenge":phase==="task"?"Challenge time!":phase==="verify"?"Players are verifying": "Game finished"))+'</div>'+
       '<div class="td-bottle-wrap"><div class="td-bottle '+(spinning?"td-spin-anim":"")+'" style="--td-rotation:'+Number(gameState.spinRotation||0)+'deg">🍾</div></div>'+
-      '<div class="td-selected">'+(active?'Selected: <b>'+esc(active.name)+'</b>':(phase==="choose"?'Choose Truth or Dare':'Spin to select a player'))+'</div>'+
+      '<div class="td-selected">'+(phase==="spin-animation"?'':active?'Selected: <b>'+esc(active.name)+'</b>':(phase==="choose"?'Choose Truth or Dare':'Spin to select a player'))+'</div>'+
       '<div class="td-winner-rewards"><div class="td-winner-rewards-title">🏆 WINNER REWARDS</div><div class="td-reward-row"><span>🥇 <b>1st Prize</b></span><strong>100 Coins 💰</strong></div><div class="td-reward-row"><span>🥈 <b>2nd Prize</b></span><strong>'+secondPrize+' Coins 💰</strong></div>'+'<p>Winning coins will be added to your wallet.</p></div>'+
 
       '<div class="td-score-panel"><div class="td-label">SCORES · TARGET 1000</div>'+scoreRows+'</div>'+
@@ -422,7 +427,7 @@
       if(data.type==="player-left"&&!gameState){closeVoicePeerFor(data.playerId);lobbyState.players=data.players||[];renderLobby();}
       if(data.type==="game-start"){ lobbyState.status="starting"; lobbyState.players=data.players||lobbyState.players; renderLobby(); }
       if(data.type==="game-state"){ gameState={...data, userId:window.Telegram.WebApp.initDataUnsafe?.user?.id?String(window.Telegram.WebApp.initDataUnsafe.user.id):null, chat:[], resultText:null, selectedId:null, votes:{}, yes:0, requiredVotes:0, phase:"spin"}; renderGame(); }
-      if(data.type==="bottle-spin" && gameState){ gameState.round=data.round; gameState.selectedId=data.selectedId; gameState.resultText=null; gameState.phase="spin-animation"; const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId); gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length); renderGame(true); if(gameSpinTimer)clearTimeout(gameSpinTimer); gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},12000); }
+      if(data.type==="bottle-spin" && gameState){ gameState.round=data.round; gameState.selectedId=data.selectedId; gameState.resultText=null; gameState.phase="spin-animation"; const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId); gameState.spinRotation=4320+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length); renderGame(true); if(gameSpinTimer)clearTimeout(gameSpinTimer); gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},12000); }
       if(data.type==="challenge" && gameState){ gameState.challenge=data.challenge; gameState.phase="task"; gameState.resultText="Selected player: choose and complete the task"; renderGame(); }
       if(data.type==="task-submitted" && gameState){ gameState.challenge=data.challenge; gameState.phase="verify"; gameState.votes={}; gameState.requiredVotes=data.requiredVotes; gameState.yes=0; gameState.resultText="Others: verify whether the task was completed"; renderGame(); }
       if(data.type==="verification-update" && gameState){ gameState.votes=data.votes||{}; gameState.yes=data.yes||0; gameState.no=data.no||0; gameState.requiredVotes=data.required||gameState.requiredVotes; renderGame(); }
