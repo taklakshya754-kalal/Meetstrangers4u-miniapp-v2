@@ -28,83 +28,104 @@
   function playLobbyPhrase() {
     const ctx = getGameAudioContext();
     if (!ctx) return;
-    const phrases = [
-      [523.25, 659.25, 783.99, 1046.5],
-      [587.33, 698.46, 880, 1174.66],
-      [523.25, 659.25, 880, 1046.5],
-      [493.88, 587.33, 783.99, 987.77]
-    ];
-    const phrase = phrases[lobbyTuneStep % phrases.length];
     const now = ctx.currentTime;
-    phrase.forEach((frequency, index) => {
-      const at = now + index * 0.19;
+    // A short suspense cue: soft heartbeat pulses, rising notes, then a bright "game is about to begin" lift.
+    [0, 0.58].forEach((offset, index) => {
+      const at = now + offset;
       const osc = ctx.createOscillator(), gain = ctx.createGain();
-      const tone = ctx.createOscillator(), toneGain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(frequency, at);
-      tone.type = "sine";
-      tone.frequency.setValueAtTime(frequency * 2.01, at);
+      osc.frequency.setValueAtTime(index ? 72 : 66, at);
+      osc.frequency.exponentialRampToValueAtTime(index ? 48 : 44, at + 0.2);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(index === 3 ? 0.012 : 0.009, at + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.48);
-      toneGain.gain.setValueAtTime(0.0001, at);
-      toneGain.gain.exponentialRampToValueAtTime(0.0025, at + 0.025);
-      toneGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      gain.gain.exponentialRampToValueAtTime(index ? 0.035 : 0.045, at + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
       osc.connect(gain); gain.connect(ctx.destination);
-      tone.connect(toneGain); toneGain.connect(ctx.destination);
-      osc.start(at); osc.stop(at + 0.5);
-      tone.start(at); tone.stop(at + 0.32);
+      osc.start(at); osc.stop(at + 0.25);
+    });
+    const notes = [392, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((frequency, index) => {
+      const at = now + 0.22 + index * 0.34;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(index === 4 ? 0.018 : 0.011, at + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + (index === 4 ? 0.55 : 0.34));
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(at); osc.stop(at + (index === 4 ? 0.57 : 0.36));
     });
     lobbyTuneStep++;
   }
   function startLobbyTune() {
     if (lobbyTuneTimer) return;
     playLobbyPhrase();
-    lobbyTuneTimer = window.setInterval(playLobbyPhrase, 1450);
+    lobbyTuneTimer = window.setInterval(playLobbyPhrase, 2700);
   }
   function stopLobbyTune() {
     if (lobbyTuneTimer) window.clearInterval(lobbyTuneTimer);
     lobbyTuneTimer = null;
   }
-  function playBottleSpinSound() {
+  function playBottleSpinSound(durationMs) {
     const ctx = getGameAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    // Smooth rising/falling whirl as the bottle accelerates and slows.
+    const duration = Math.max(1, Number(durationMs || 6300)) / 1000;
+    // Hollow, rotating bottle resonance with a falling pitch as the bottle loses momentum.
     const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
-    const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(420, now + 0.28);
-    osc.frequency.exponentialRampToValueAtTime(115, now + 1.55);
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1100, now);
-    filter.frequency.exponentialRampToValueAtTime(420, now + 1.5);
+    const wobble = ctx.createOscillator(), wobbleGain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(245, now);
+    osc.frequency.exponentialRampToValueAtTime(92, now + duration);
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(720, now);
+    filter.frequency.exponentialRampToValueAtTime(260, now + duration);
+    filter.Q.setValueAtTime(1.8, now);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.022, now + 0.08);
-    gain.gain.setValueAtTime(0.018, now + 0.55);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.58);
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(8, now);
-    lfo.frequency.exponentialRampToValueAtTime(2.2, now + 1.45);
-    lfoGain.gain.setValueAtTime(34, now);
-    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    gain.gain.exponentialRampToValueAtTime(0.025, now + 0.12);
+    gain.gain.setValueAtTime(0.019, now + duration * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    wobble.type = "sine";
+    wobble.frequency.setValueAtTime(11, now);
+    wobble.frequency.exponentialRampToValueAtTime(1.4, now + duration);
+    wobbleGain.gain.setValueAtTime(48, now);
+    wobble.connect(wobbleGain); wobbleGain.connect(osc.frequency);
     osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-    lfo.start(now); osc.start(now);
-    lfo.stop(now + 1.62); osc.stop(now + 1.62);
+    wobble.start(now); osc.start(now);
+    wobble.stop(now + duration + 0.03); osc.stop(now + duration + 0.03);
 
-    // Light, slowing tick sounds and a soft glassy stop chime.
-    for (let i = 0; i < 7; i++) {
-      const at = now + 0.16 + i * (0.075 + i * 0.025);
+    // Bottle-mouth / table contact: quick hollow clicks that gradually slow down.
+    const tickCount = 18;
+    for (let i = 0; i < tickCount; i++) {
+      const progress = i / (tickCount - 1);
+      const at = now + 0.12 + duration * 0.84 * (progress * 0.28 + progress * progress * 0.72);
       const tick = ctx.createOscillator(), tickGain = ctx.createGain();
+      const body = ctx.createOscillator(), bodyGain = ctx.createGain();
       tick.type = "sine";
-      tick.frequency.setValueAtTime(i === 6 ? 1046.5 : 760 - i * 34, at);
+      tick.frequency.setValueAtTime(1500 - progress * 520, at);
+      tick.frequency.exponentialRampToValueAtTime(620 - progress * 170, at + 0.035);
+      body.type = "triangle";
+      body.frequency.setValueAtTime(360 - progress * 105, at);
       tickGain.gain.setValueAtTime(0.0001, at);
-      tickGain.gain.exponentialRampToValueAtTime(i === 6 ? 0.025 : 0.012, at + 0.004);
-      tickGain.gain.exponentialRampToValueAtTime(0.0001, at + (i === 6 ? 0.22 : 0.045));
+      tickGain.gain.exponentialRampToValueAtTime(0.019, at + 0.003);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.045);
+      bodyGain.gain.setValueAtTime(0.0001, at);
+      bodyGain.gain.exponentialRampToValueAtTime(0.012, at + 0.004);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.065);
       tick.connect(tickGain); tickGain.connect(ctx.destination);
-      tick.start(at); tick.stop(at + (i === 6 ? 0.23 : 0.05));
+      body.connect(bodyGain); bodyGain.connect(ctx.destination);
+      tick.start(at); tick.stop(at + 0.05);
+      body.start(at); body.stop(at + 0.07);
     }
+    // Final soft glassy clink exactly as the bottle settles.
+    const finishAt = now + duration * 0.96;
+    const finish = ctx.createOscillator(), finishGain = ctx.createGain();
+    finish.type = "sine";
+    finish.frequency.setValueAtTime(1046.5, finishAt);
+    finishGain.gain.setValueAtTime(0.0001, finishAt);
+    finishGain.gain.exponentialRampToValueAtTime(0.022, finishAt + 0.008);
+    finishGain.gain.exponentialRampToValueAtTime(0.0001, finishAt + 0.28);
+    finish.connect(finishGain); finishGain.connect(ctx.destination);
+    finish.start(finishAt); finish.stop(finishAt + 0.3);
   }
 
   function close() {
@@ -358,7 +379,7 @@
       '<button class="td-secondary" id="td-game-leave">Leave Game</button><p class="td-footnote">Game score only · wallet coins are not used</p></div>';
     const chatInput=overlay.querySelector("#td-chat-input");if(chatInput)chatInput.value=chatDraft;
     const spinBtn=overlay.querySelector("#td-spin");
-    spinBtn?.addEventListener("click",()=>{playBottleSpinSound();sendGameAction("spin");});
+    spinBtn?.addEventListener("click",()=>{playBottleSpinSound(6300);sendGameAction("spin");});
     overlay.querySelector("#td-truth")?.addEventListener("click",()=>sendGameAction("choose-challenge",{choice:"truth"}));
     overlay.querySelector("#td-dare")?.addEventListener("click",()=>sendGameAction("choose-challenge",{choice:"dare"}));
     overlay.querySelector("#td-complete")?.addEventListener("click",()=>sendGameAction("submit-task"));
@@ -401,7 +422,7 @@
       if(data.type==="player-left"&&!gameState){closeVoicePeerFor(data.playerId);lobbyState.players=data.players||[];renderLobby();}
       if(data.type==="game-start"){ lobbyState.status="starting"; lobbyState.players=data.players||lobbyState.players; renderLobby(); }
       if(data.type==="game-state"){ gameState={...data, userId:window.Telegram.WebApp.initDataUnsafe?.user?.id?String(window.Telegram.WebApp.initDataUnsafe.user.id):null, chat:[], resultText:null, selectedId:null, votes:{}, yes:0, requiredVotes:0, phase:"spin"}; renderGame(); }
-      if(data.type==="bottle-spin" && gameState){ gameState.round=data.round; gameState.selectedId=data.selectedId; gameState.resultText=null; gameState.phase="spin-animation"; const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId); gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length); renderGame(true); if(gameSpinTimer)clearTimeout(gameSpinTimer); gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},Math.max(1000,Number(data.spinMs||4200))); }
+      if(data.type==="bottle-spin" && gameState){ gameState.round=data.round; gameState.selectedId=data.selectedId; gameState.resultText=null; gameState.phase="spin-animation"; const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId); gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length); renderGame(true); if(gameSpinTimer)clearTimeout(gameSpinTimer); gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},Math.max(1000,Number(data.spinMs||4200)*1.5)); }
       if(data.type==="challenge" && gameState){ gameState.challenge=data.challenge; gameState.phase="task"; gameState.resultText="Selected player: choose and complete the task"; renderGame(); }
       if(data.type==="task-submitted" && gameState){ gameState.challenge=data.challenge; gameState.phase="verify"; gameState.votes={}; gameState.requiredVotes=data.requiredVotes; gameState.yes=0; gameState.resultText="Others: verify whether the task was completed"; renderGame(); }
       if(data.type==="verification-update" && gameState){ gameState.votes=data.votes||{}; gameState.yes=data.yes||0; gameState.no=data.no||0; gameState.requiredVotes=data.required||gameState.requiredVotes; renderGame(); }
@@ -446,7 +467,7 @@
       if(data.type==="ready-update"){lobbyState.players=data.players||lobbyState.players;renderLobby();}
       if(data.type==="game-start"){lobbyState.status="starting";lobbyState.players=data.players||lobbyState.players;renderLobby();}
       if(data.type==="game-state"){gameState={...data,userId:String(window.Telegram.WebApp.initDataUnsafe?.user?.id||""),chat:[],resultText:null,selectedId:null,votes:{},yes:0,requiredVotes:0,phase:"spin"};renderGame();}
-      if(data.type==="bottle-spin"&&gameState){gameState.round=data.round;gameState.selectedId=data.selectedId;gameState.resultText=null;gameState.phase="spin-animation";const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId);gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length);renderGame(true);if(gameSpinTimer)clearTimeout(gameSpinTimer);gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},Math.max(1000,Number(data.spinMs||4200)));}
+      if(data.type==="bottle-spin"&&gameState){gameState.round=data.round;gameState.selectedId=data.selectedId;gameState.resultText=null;gameState.phase="spin-animation";const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId);gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length);renderGame(true);if(gameSpinTimer)clearTimeout(gameSpinTimer);gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},Math.max(1000,Number(data.spinMs||4200)*1.5));}
       if(data.type==="challenge"&&gameState){gameState.challenge=data.challenge;gameState.phase="task";gameState.resultText="Selected player: choose and complete the task";renderGame();}
       if(data.type==="task-submitted"&&gameState){gameState.challenge=data.challenge;gameState.phase="verify";gameState.votes={};gameState.requiredVotes=data.requiredVotes;gameState.yes=0;gameState.resultText="Others: verify whether the task was completed";renderGame();}
       if(data.type==="verification-update"&&gameState){gameState.votes=data.votes||{};gameState.yes=data.yes||0;gameState.no=data.no||0;gameState.requiredVotes=data.required||gameState.requiredVotes;renderGame();}
