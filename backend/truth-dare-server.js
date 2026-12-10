@@ -310,8 +310,9 @@ async function finishRound(room, accepted, skipped, reason) {
   const payouts = ranked.map((p, index) => ({ id: p.id, name: p.name, rank: index + 1, coins: index === 0 ? 100 : index === 1 ? (room.playerCount > 2 ? 50 : 10) : 0 }));
   let rewardsPaid = false;
   if (walletPool) {
-    const client = await walletPool.connect();
+    let client = null;
     try {
+      client = await walletPool.connect();
       await client.query("BEGIN");
       const credited = [];
       for (const payout of payouts.filter(p => p.coins > 0)) {
@@ -326,10 +327,10 @@ async function finishRound(room, accepted, skipped, reason) {
         if (player) send(player.ws, "wallet-update", { coins: item.balance, awarded: item.coins, reason: "truth-dare-prize" });
       }
     } catch (err) {
-      try { await client.query("ROLLBACK"); } catch (_) {}
+      if (client) { try { await client.query("ROLLBACK"); } catch (_) {} }
       console.error("Truth or Dare winner rewards transaction failed:", err.message);
     } finally {
-      client.release();
+      if (client) client.release();
     }
   } else {
     console.error("Truth or Dare winner rewards unavailable: DB_PASSWORD is not configured");
