@@ -204,7 +204,7 @@ async function chargeMidGameExit(player) {
     send(player.ws, "leave-penalty-failed", { reason: "wallet-error", required: 20 });
   }
 }
-async async function detachPlayer(player, reason) {
+async function detachPlayer(player, reason) {
   const leavingDuringGame = !!player.roomId && rooms.get(player.roomId)?.status === "game";
   removeFromQueue(player);
   if (player.roomId) {
