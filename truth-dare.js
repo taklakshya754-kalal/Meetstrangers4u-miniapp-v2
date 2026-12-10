@@ -14,7 +14,7 @@
   let rtcPendingSignals = [];
   let connectTimer = null, gameSpinTimer = null;
 
-  // Soft synthesized game audio; no external audio assets or network requests.
+  // Premium, subtle synthesized game ambience and bottle-spin effects.
   let gameAudioContext = null, lobbyTuneTimer = null, lobbyTuneStep = 0;
   function getGameAudioContext() {
     try {
@@ -25,24 +25,42 @@
       return gameAudioContext;
     } catch (_) { return null; }
   }
-  function playLobbyNote() {
+  function playLobbyPhrase() {
     const ctx = getGameAudioContext();
     if (!ctx) return;
-    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
-    const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(notes[lobbyTuneStep % notes.length], now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.018, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(now); osc.stop(now + 0.65);
+    const phrases = [
+      [523.25, 659.25, 783.99, 1046.5],
+      [587.33, 698.46, 880, 1174.66],
+      [523.25, 659.25, 880, 1046.5],
+      [493.88, 587.33, 783.99, 987.77]
+    ];
+    const phrase = phrases[lobbyTuneStep % phrases.length];
+    const now = ctx.currentTime;
+    phrase.forEach((frequency, index) => {
+      const at = now + index * 0.19;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      const tone = ctx.createOscillator(), toneGain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(frequency, at);
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(frequency * 2.01, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(index === 3 ? 0.012 : 0.009, at + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.48);
+      toneGain.gain.setValueAtTime(0.0001, at);
+      toneGain.gain.exponentialRampToValueAtTime(0.0025, at + 0.025);
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      osc.connect(gain); gain.connect(ctx.destination);
+      tone.connect(toneGain); toneGain.connect(ctx.destination);
+      osc.start(at); osc.stop(at + 0.5);
+      tone.start(at); tone.stop(at + 0.32);
+    });
     lobbyTuneStep++;
   }
   function startLobbyTune() {
     if (lobbyTuneTimer) return;
-    playLobbyNote();
-    lobbyTuneTimer = window.setInterval(playLobbyNote, 850);
+    playLobbyPhrase();
+    lobbyTuneTimer = window.setInterval(playLobbyPhrase, 1450);
   }
   function stopLobbyTune() {
     if (lobbyTuneTimer) window.clearInterval(lobbyTuneTimer);
@@ -51,16 +69,42 @@
   function playBottleSpinSound() {
     const ctx = getGameAudioContext();
     if (!ctx) return;
-    const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(145, now + 1.35);
+    const now = ctx.currentTime;
+    // Smooth rising/falling whirl as the bottle accelerates and slows.
+    const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.28);
+    osc.frequency.exponentialRampToValueAtTime(115, now + 1.55);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1100, now);
+    filter.frequency.exponentialRampToValueAtTime(420, now + 1.5);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
-    gain.gain.setValueAtTime(0.032, now + 0.55);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(now); osc.stop(now + 1.42);
+    gain.gain.exponentialRampToValueAtTime(0.022, now + 0.08);
+    gain.gain.setValueAtTime(0.018, now + 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.58);
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(8, now);
+    lfo.frequency.exponentialRampToValueAtTime(2.2, now + 1.45);
+    lfoGain.gain.setValueAtTime(34, now);
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    lfo.start(now); osc.start(now);
+    lfo.stop(now + 1.62); osc.stop(now + 1.62);
+
+    // Light, slowing tick sounds and a soft glassy stop chime.
+    for (let i = 0; i < 7; i++) {
+      const at = now + 0.16 + i * (0.075 + i * 0.025);
+      const tick = ctx.createOscillator(), tickGain = ctx.createGain();
+      tick.type = "sine";
+      tick.frequency.setValueAtTime(i === 6 ? 1046.5 : 760 - i * 34, at);
+      tickGain.gain.setValueAtTime(0.0001, at);
+      tickGain.gain.exponentialRampToValueAtTime(i === 6 ? 0.025 : 0.012, at + 0.004);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, at + (i === 6 ? 0.22 : 0.045));
+      tick.connect(tickGain); tickGain.connect(ctx.destination);
+      tick.start(at); tick.stop(at + (i === 6 ? 0.23 : 0.05));
+    }
   }
 
   function close() {
