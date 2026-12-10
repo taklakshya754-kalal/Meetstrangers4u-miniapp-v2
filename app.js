@@ -50,7 +50,8 @@ let adsgramPendingClaimId = null;
 let exploreProfilesCompleted = 0;
 let navigationTapCount = 0;
 let callAttemptId = 0;
-let successfulRandomCallsSinceAd = Number(localStorage.getItem("m4_random_calls_since_ad") || 0);
+let successfulRandomCallsSinceAd = 0;
+try { successfulRandomCallsSinceAd = Number(localStorage.getItem("m4_random_calls_since_ad") || 0); } catch (_) {}
 let searchCancelledToastTimer = null;
 
 function icon(name) {
@@ -1693,10 +1694,10 @@ function finishCall(message) {
       successfulRandomCallsSinceAd++;
       if (successfulRandomCallsSinceAd >= 2) {
         successfulRandomCallsSinceAd = 0;
-        localStorage.setItem("m4_random_calls_since_ad", "0");
+        try { localStorage.setItem("m4_random_calls_since_ad", "0"); } catch (_) {}
         window.showAdsgramRewardedPlacement?.("random-two-successful-calls");
       } else {
-        localStorage.setItem("m4_random_calls_since_ad", String(successfulRandomCallsSinceAd));
+        try { localStorage.setItem("m4_random_calls_since_ad", String(successfulRandomCallsSinceAd)); } catch (_) {}
       }
     } else {
       window.showAdsgramRewardedPlacement?.("call-ended");
@@ -1968,8 +1969,6 @@ async function acceptPartnerInvitation(code, requestedType) {
 
   if (!await showAdsgramReward("call-before-connect")) return;
 
-  if (!await showAdsgramReward("call-before-connect")) return;
-
   state.call = {
     type,
     mode: "partner",
@@ -2004,6 +2003,8 @@ async function acceptBotPartnerInvitation(code, role, requestedType) {
 
   cleanupCallResources();
   closePartnerSocket();
+
+  if (!await showAdsgramReward("call-before-connect")) return;
 
   state.call = {
     type,
