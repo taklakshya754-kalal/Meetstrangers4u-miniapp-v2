@@ -26,6 +26,17 @@ const state = {
 };
 
 const CALL_API = "https://call.lxreward.xyz";
+window.addEventListener("truth-dare-wallet-update", event => {
+  const coins = Number(event.detail?.coins);
+  if (!Number.isFinite(coins)) return;
+  state.coins = coins;
+  if (state.account) state.account.coins = coins;
+  const coinValue = document.querySelector(".coin-pill span:first-child");
+  if (coinValue) coinValue.textContent = "💰 " + coins;
+  const profileBalance = document.querySelector(".profile-balance-value");
+  if (profileBalance) profileBalance.textContent = "💰 " + coins;
+});
+
 let callSocket = null;
 let peerConnection = null;
 let localMediaStream = null;
@@ -1147,6 +1158,7 @@ function navigate(screen) {
   if (!searchWasCancelled) state.history.push(state.screen);
   if (screen === "explore-inbox") exploreState.dashboardLoaded = false;
   state.screen = screen;
+  window.dispatchEvent(new CustomEvent("truth-dare-screen-change", { detail: { screen } }));
   render();
   if (searchWasCancelled) {
     showSearchCancelledToast("Search cancelled. To keep searching, please stay on this page without going back or navigating to another section.");
@@ -1160,6 +1172,7 @@ function goBack() {
   }
   const previous = state.history.pop();
   state.screen = previous || "home";
+  window.dispatchEvent(new CustomEvent("truth-dare-screen-change", { detail: { screen: state.screen } }));
   render();
   if (searchWasCancelled) {
     showSearchCancelledToast("Search cancelled. To keep searching, please stay on this page without going back or navigating to another section.");
