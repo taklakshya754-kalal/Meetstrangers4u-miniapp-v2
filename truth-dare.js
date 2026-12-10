@@ -393,6 +393,20 @@
     const secondPrize=players.length>2?50:10;
     const rewardNote=players.length>2?"":"<p class=\"td-reward-selection-note\">Want a higher 2nd prize? Please select more than 2 players.</p>";
     const chatRows=(gameState.chat||[]).slice(-18).map(m=>'<div class="td-chat-line"><b>'+esc(m.playerName)+'</b> '+esc(m.text)+'</div>').join("");
+    if(phase==="finished"){
+      const payouts=gameState.payouts||[];
+      const payoutById=new Map(payouts.map(p=>[String(p.id),p]));
+      overlay.innerHTML='<div class="td-sheet td-winner-sheet" role="dialog" aria-modal="true" aria-label="Game results">'+
+        '<div class="td-winner-glow"></div><div class="td-winner-kicker">TRUTH OR DARE · MATCH COMPLETE</div>'+
+        '<div class="td-winner-trophy">🏆</div><div class="td-winner-heading">Game Over</div>'+
+        '<div class="td-winner-champion">'+esc(rank[0]?.name||"Winner")+' <span>CHAMPION</span></div>'+
+        '<div class="td-winner-subtitle">Final leaderboard & wallet rewards</div>'+
+        '<div class="td-winner-ranking">'+rank.map((p,i)=>{const pay=payoutById.get(String(p.id));const coins=Number(pay?.coins||0);return '<div class="td-winner-rank-row rank-'+(i+1)+'"><div class="td-winner-medal">'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1))+'</div><div class="td-winner-player"><b>'+esc(p.name)+(String(p.id)===String(gameState.userId)?" (You)":"")+'</b><small>'+Number(p.score||0)+' Score</small></div><div class="td-winner-coins">'+(coins>0?"+"+coins+" 💰":"—")+'</div></div>';}).join("")+'</div>'+
+        '<div class="td-winner-wallet-status">'+(gameState.rewardsPaid?"✓ Rewards credited to winners’ wallets":"Rewards payout status is being confirmed by the game server.")+'</div>'+
+        '<button class="td-primary td-winner-close" id="td-game-close">Continue</button></div>';
+      overlay.querySelector("#td-game-close")?.addEventListener("click",()=>{gameState=null;renderLobby();});
+      return;
+    }
     let action="";
     if(phase==="spin") action='<button class="td-primary" id="td-spin">🎯 Spin the Bottle</button><p class="td-footnote">Anyone in the room can spin to choose the next player.</p>';
     if(phase==="choose" && isMyTurn) action='<div class="td-action-grid"><button class="td-primary" id="td-truth">💭 Truth</button><button class="td-primary td-dare" id="td-dare">🔥 Dare</button></div>';
