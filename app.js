@@ -48,6 +48,7 @@ let accountLoaded = false;
 let adsgramRewardBusy = false;
 let adsgramPendingClaimId = null;
 let exploreProfilesCompleted = 0;
+let navigationTapCount = 0;
 let callAttemptId = 0;
 let searchCancelledToastTimer = null;
 
@@ -1168,6 +1169,13 @@ function escapeHTML(value) {
 
 // NAVIGATION
 
+function triggerNavigationRewardAd() {
+  navigationTapCount++;
+  if (navigationTapCount >= 2) {
+    window.showAdsgramRewardedPlacement?.("navigation");
+  }
+}
+
 function navigate(screen) {
   if (screen === state.screen) return;
   const searchWasCancelled = cancelActiveSearch(false);
@@ -1179,6 +1187,7 @@ function navigate(screen) {
   state.screen = screen;
   window.dispatchEvent(new CustomEvent("truth-dare-screen-change", { detail: { screen } }));
   render();
+  triggerNavigationRewardAd();
   if (searchWasCancelled) {
     showSearchCancelledToast("Search cancelled. To keep searching, please stay on this page without going back or navigating to another section.");
   }
@@ -1193,6 +1202,7 @@ function goBack() {
   state.screen = previous || "home";
   window.dispatchEvent(new CustomEvent("truth-dare-screen-change", { detail: { screen: state.screen } }));
   render();
+  triggerNavigationRewardAd();
   if (searchWasCancelled) {
     showSearchCancelledToast("Search cancelled. To keep searching, please stay on this page without going back or navigating to another section.");
   }
