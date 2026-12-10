@@ -366,9 +366,9 @@ function submitTask(room, player) {
   game.phase = "verify"; game.votes = {};
   broadcast(room, "task-submitted", { round: game.round, challenge: game.challenge, requiredVotes: room.playerCount === 2 ? 1 : 2, votes: {} });
 }
-function finishRound(room, accepted, skipped, reason) {
+async function finishRound(room, accepted, skipped, reason) {
   const game = room.game, challenge = game.challenge;
-  if (!challenge) return;
+  if (!challenge || game.phase === "finished") return;
   let delta = skipped ? (challenge.type === "truth" ? -25 : -50) : accepted ? (challenge.type === "truth" ? 25 : 50) : 0;
   game.scores[challenge.playerId] = Math.max(-1000, (game.scores[challenge.playerId] || 0) + delta);
   const scores = game.scores;
@@ -377,7 +377,38 @@ function finishRound(room, accepted, skipped, reason) {
   game.challenge = null; game.votes = {};
   const ranked = room.players.map(p => ({ id: p.id, name: p.name, score: scores[p.id] || 0 })).sort((a,b)=>b.score-a.score);
   broadcast(room, "challenge-result", { round: game.round, playerId: challenge.playerId, challengeType: challenge.type, accepted: !!accepted, skipped: !!skipped, delta, reason: reason || null, scores, ranked, nextPhase: game.phase });
-  if (winner) broadcast(room, "game-over", { winner: ranked[0], ranked, targetScore: 1000 });
+  if (!winner) return;
+  const payouts = ranked.map((p, index) => ({ id: p.id, name: p.name, rank: index + 1, coins: index === 0 ? 100 : index === 1 ? (room.playerCount > 2 ? 50 : 10) : 0 }));
+  let rewardsPaid = false;
+  if (walletPool) {
+    let client = null;
+    try {
+      client = await walletPool.connect();
+      await client.query("BEGIN");
+      const credited = [];
+      for (const payout of payouts.filter(p => p.coins > 0)) {
+        const result = await client.query("UPDATE public.users SET coins = coins + $2 WHERE user_id = $1 RETURNING coins", [payout.id, payout.coins]);
+        if (!result.rowCount) throw new Error("Wallet user not found: " + payout.id);
+        credited.push({ id: payout.id, coins: payout.coins, balance: Number(result.rows[0].coins) });
+      }
+      await client.query("COMMIT");
+      rewardsPaid = true;
+      for (const item of credited) {
+        const player = room.players.find(p => p.id === item.id);
+        if (player) send(player.ws, "wallet-update", { coins: item.balance, awarded: item.coins, reason: "truth-dare-prize" });
+      }
+    } catch (err) {
+      if (client) { try { await client.query("ROLLBACK"); } catch (_) {} }
+      console.error("Truth or Dare winner rewards transaction failed:", err.message);
+    } finally {
+      if (client) client.release();
+    }
+  } else {
+    console.error("Truth or Dare winner rewards unavailable: DB_PASSWORD is not configured");
+  }
+  game.payouts = payouts;
+  game.rewardsPaid = rewardsPaid;
+  broadcast(room, "game-over", { winner: ranked[0], ranked, targetScore: 1000, payouts, rewardsPaid });
 }
 function castVote(room, player, vote) {
   const game = room.game, challenge = game.challenge;
