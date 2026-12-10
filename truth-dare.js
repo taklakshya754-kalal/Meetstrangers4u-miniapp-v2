@@ -205,7 +205,8 @@
   }
   function open() {
     if (document.getElementById("td-setup-overlay")) return;
-    lobbyAudioAllowed = true;
+    lobbyAudioAllowed = false;
+    stopLobbyTune();
     const overlay = document.createElement("div");
     overlay.id = "td-setup-overlay"; overlay.className = "td-overlay"; currentOverlay = overlay;
     overlay.innerHTML = `<div class="td-sheet" role="dialog" aria-modal="true" aria-label="Truth or Dare setup">
@@ -252,7 +253,6 @@
 
   }
   function renderLobby() {
-    if (lobbyAudioAllowed) startLobbyTune(); else stopLobbyTune();
     const overlay = document.getElementById("td-setup-overlay");
     if (!overlay) return;
     const modeTitle = MODES.find(m=>m.id===lobbyState.mode)?.title || lobbyState.mode;
@@ -287,6 +287,7 @@
       ${(lobbyState.status==="offline" || lobbyState.status==="closed") ? `<button class="td-primary td-retry-btn" type="button">Retry Matchmaking</button>` : ""}
       <button class="td-secondary td-cancel-btn" type="button">${lobbyState.status==="room"?"Leave Room":"Cancel Search"}</button>
       <p class="td-footnote">No bots · Game score is separate from wallet coins</p></div>`;
+    if (lobbyAudioAllowed && !gameState) startLobbyTune(); else stopLobbyTune();
     overlay.querySelector(".td-close").onclick = () => {
       const wasCustom = !!lobbyState.isCustom;
       stopSocket(true);
@@ -431,6 +432,7 @@
   }
 
   function startQueue(count, mode) {
+    lobbyAudioAllowed = true;
     stopSocket(true);
     lobbyState = { status:"connecting", players:[], roomId:null, ready:false, target:1000, count, mode };
     renderLobby();
@@ -490,6 +492,7 @@
     startCustomSocket(mode,ids);
   }
   function startCustomSocket(mode, inviteIds) {
+    lobbyAudioAllowed = true;
     stopSocket(true);const count=inviteIds.length+1;
     lobbyState={status:"connecting",players:[],roomId:null,ready:false,target:1000,count,mode,isCustom:true};renderLobby();
     if(!window.Telegram?.WebApp?.initData){lobbyState.status="offline";renderLobby();return;}
@@ -534,7 +537,7 @@
     ws.onerror=()=>{if(socket===ws){lobbyState.status="offline";renderLobby();}};ws.onclose=()=>{if(socket===ws&&!["starting"].includes(lobbyState.status)){lobbyState.status="offline";renderLobby();}};
   }
   function joinCustomRoom(token) {
-    if(!token)return;open();stopSocket(true);lobbyState={status:"connecting",players:[],roomId:null,ready:false,target:1000,count:2,mode:"normal",isCustom:true};renderLobby();
+    if(!token)return;lobbyAudioAllowed=true;open();stopSocket(true);lobbyState={status:"connecting",players:[],roomId:null,ready:false,target:1000,count:2,mode:"normal",isCustom:true};renderLobby();
     if(!window.Telegram?.WebApp?.initData){lobbyState.status="offline";renderLobby();return;}let ws;try{ws=new WebSocket(WS_ENDPOINT+"?inviteToken="+encodeURIComponent(token)+"&initData="+encodeURIComponent(window.Telegram.WebApp.initData));}catch(_){lobbyState.status="offline";renderLobby();return;}socket=ws;
     connectTimer=setTimeout(()=>{if(socket===ws&&ws.readyState!==WebSocket.OPEN){lobbyState.status="offline";renderLobby();try{ws.close();}catch(_){}}},10000);
     ws.onopen=()=>{if(socket!==ws)return;if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}ws.send(JSON.stringify({type:"join-custom-room",token}));};
@@ -562,10 +565,9 @@
     ws.onerror=()=>{lobbyState.status="offline";renderLobby();};ws.onclose=()=>{if(socket===ws&&!["starting"].includes(lobbyState.status)){lobbyState.status="offline";renderLobby();}};
   }
 
-  window.addEventListener("truth-dare-screen-change", event => {
-    lobbyAudioAllowed = event.detail?.screen === "funzone";
-    if (!lobbyAudioAllowed || gameState || !document.getElementById("td-setup-overlay")) stopLobbyTune();
-    else startLobbyTune();
+  window.addEventListener("truth-dare-screen-change", () => {
+    lobbyAudioAllowed = false;
+    stopLobbyTune();
   });
   window.openTruthDareSetup=open;
   const queryStartParam=new URLSearchParams(location.search).get("tdjoin");
