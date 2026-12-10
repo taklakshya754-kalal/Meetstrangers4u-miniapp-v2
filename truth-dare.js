@@ -13,7 +13,7 @@
   let gameState = null;
   let voiceState = { active:false, muted:false, soundMuted:false, busy:false, stream:null, peers:new Map(), iceServers:[], error:null };
   let rtcPendingSignals = [];
-  let connectTimer = null, gameSpinTimer = null;
+  let connectTimer = null, gameSpinTimer = null, gameExitTimer = null, gameExitPending = false;
 
   // Premium, subtle synthesized game ambience and bottle-spin effects.
   let gameAudioContext = null, lobbyTuneTimer = null, lobbyTuneStep = 0;
@@ -165,12 +165,33 @@
   function stopSocket(sendCancel) {
     if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
     if (gameSpinTimer) { clearTimeout(gameSpinTimer); gameSpinTimer = null; }
+    if (gameExitTimer) { clearTimeout(gameExitTimer); gameExitTimer = null; }
+    gameExitPending = false;
     const old = socket; socket = null;
     if (old && old.readyState === WebSocket.OPEN && sendCancel) {
       try { old.send(JSON.stringify({ type: "cancel-queue" })); } catch (_) {}
       try { old.send(JSON.stringify({ type: "leave-room" })); } catch (_) {}
     }
     if (old && old.readyState < WebSocket.CLOSING) old.close();
+  }
+  function finishGameExit() {
+    if (gameExitTimer) { clearTimeout(gameExitTimer); gameExitTimer = null; }
+    gameExitPending = false;
+    stopVoice();
+    stopLobbyTune();
+    stopSocket(false);
+    gameState = null;
+    document.getElementById("td-setup-overlay")?.remove();
+    currentOverlay = null;
+  }
+  function leaveGame() {
+    if (gameExitPending) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) { close(); return; }
+    gameExitPending = true;
+    try { socket.send(JSON.stringify({ type: "leave-room" })); }
+    catch (_) { finishGameExit(); return; }
+    if (gameExitTimer) clearTimeout(gameExitTimer);
+    gameExitTimer = setTimeout(finishGameExit, 5000);
   }
   function esc(value) {
     return String(value || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -404,8 +425,8 @@
     overlay.querySelector("#td-chat-send")?.addEventListener("click",sendChat);
     overlay.querySelector("#td-chat-input")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendChat();});
     const log=overlay.querySelector("#td-chat-log");if(log)log.scrollTop=log.scrollHeight;
-    overlay.querySelector("#td-game-leave")?.addEventListener("click",close);
-    overlay.querySelector("#td-game-exit")?.addEventListener("click",close);
+    overlay.querySelector("#td-game-leave")?.addEventListener("click",leaveGame);
+    overlay.querySelector("#td-game-exit")?.addEventListener("click",leaveGame);
     overlay.querySelector("#td-game-close")?.addEventListener("click",()=>{gameState=null;renderLobby();});
   }
 
@@ -425,6 +446,16 @@
     ws.onmessage=event=>{
       if(socket!==ws)return;
       let data; try{data=JSON.parse(event.data);}catch(_){return;}
+      if(data.type==="wallet-update"){
+        window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
+        if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        return;
+      }
+      if(data.type==="leave-penalty-failed"){
+        showToast(data.reason==="insufficient-coins"?"You need 20 coins for the mid-game exit penalty. No coins were deducted.":"Could not process the 20-coin exit penalty.");
+        return;
+      }
+      if(data.type==="left-room"){finishGameExit();return;}
       if(data.type==="connected"){ return; }
       if(data.type==="queue-joined"){ lobbyState.status="waiting"; renderLobby(); }
       if(data.type==="room-formed"){ lobbyState.status="room"; lobbyState.roomId=data.roomId; lobbyState.players=data.players||[]; lobbyState.ready=false; renderLobby(); }
@@ -466,6 +497,16 @@
     connectTimer=setTimeout(()=>{if(socket===ws&&ws.readyState!==WebSocket.OPEN){lobbyState.status="offline";renderLobby();try{ws.close();}catch(_){}}},10000);
     ws.onopen=()=>{if(socket!==ws)return;if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}ws.send(JSON.stringify({type:"create-custom-room",mode,inviteIds}));};
     ws.onmessage=event=>{if(socket!==ws)return;let data;try{data=JSON.parse(event.data);}catch(_){return;}
+      if(data.type==="wallet-update"){
+        window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
+        if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        return;
+      }
+      if(data.type==="leave-penalty-failed"){
+        showToast(data.reason==="insufficient-coins"?"You need 20 coins for the mid-game exit penalty. No coins were deducted.":"Could not process the 20-coin exit penalty.");
+        return;
+      }
+      if(data.type==="left-room"){finishGameExit();return;}
       if(data.type==="connected")return;
       if(data.type==="custom-room-created"){lobbyState.status="waiting";lobbyState.roomId=data.roomId;lobbyState.players=data.players||[];lobbyState.pendingInviteCount=Number(data.pendingInviteCount||0);renderLobby();}
       if(data.type==="custom-joined"){lobbyState.status="waiting";lobbyState.roomId=data.roomId;lobbyState.players=data.players||[];lobbyState.isCustom=true;renderLobby();}
@@ -498,6 +539,16 @@
     connectTimer=setTimeout(()=>{if(socket===ws&&ws.readyState!==WebSocket.OPEN){lobbyState.status="offline";renderLobby();try{ws.close();}catch(_){}}},10000);
     ws.onopen=()=>{if(socket!==ws)return;if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}ws.send(JSON.stringify({type:"join-custom-room",token}));};
     ws.onmessage=event=>{if(socket!==ws)return;let data;try{data=JSON.parse(event.data);}catch(_){return;}
+      if(data.type==="wallet-update"){
+        window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
+        if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        return;
+      }
+      if(data.type==="leave-penalty-failed"){
+        showToast(data.reason==="insufficient-coins"?"You need 20 coins for the mid-game exit penalty. No coins were deducted.":"Could not process the 20-coin exit penalty.");
+        return;
+      }
+      if(data.type==="left-room"){finishGameExit();return;}
       if(data.type==="connected")return;
       if(data.type==="custom-joined"){lobbyState.status="waiting";lobbyState.count=data.playerCount;lobbyState.mode=data.mode;lobbyState.roomId=data.roomId;lobbyState.players=data.players||[];renderLobby();}
       if(data.type==="room-formed"){lobbyState.status="room";lobbyState.roomId=data.roomId;lobbyState.count=data.playerCount;lobbyState.mode=data.mode;lobbyState.players=data.players||[];lobbyState.ready=false;renderLobby();}
