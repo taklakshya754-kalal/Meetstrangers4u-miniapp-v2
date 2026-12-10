@@ -401,8 +401,8 @@
         '<div class="td-winner-trophy">🏆</div><div class="td-winner-heading">Game Over</div>'+
         '<div class="td-winner-champion">'+esc(rank[0]?.name||"Winner")+' <span>CHAMPION</span></div>'+
         '<div class="td-winner-subtitle">Final leaderboard & wallet rewards</div>'+
-        '<div class="td-winner-ranking">'+rank.map((p,i)=>{const pay=payoutById.get(String(p.id));const coins=Number(pay?.coins||0);return '<div class="td-winner-rank-row rank-'+(i+1)+'"><div class="td-winner-medal">'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1))+'</div><div class="td-winner-player"><b>'+esc(p.name)+(String(p.id)===String(gameState.userId)?" (You)":"")+'</b><small>'+Number(p.score||0)+' Score</small></div><div class="td-winner-coins">'+(coins>0?"+"+coins+" 💰":"—")+'</div></div>';}).join("")+'</div>'+
-        '<div class="td-winner-wallet-status">'+(gameState.rewardsPaid?"✓ Rewards credited to winners’ wallets":"Rewards payout status is being confirmed by the game server.")+'</div>'+
+        '<div class="td-winner-ranking">'+rank.map((p,i)=>{const pay=payoutById.get(String(p.id));const coins=gameState.rewardsPaid?Number(pay?.coins||0):0;return '<div class="td-winner-rank-row rank-'+(i+1)+'"><div class="td-winner-medal">'+(i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1))+'</div><div class="td-winner-player"><b>'+esc(p.name)+(String(p.id)===String(gameState.userId)?" (You)":"")+'</b><small>'+Number(p.score||0)+' Score</small></div><div class="td-winner-coins">'+(coins>0?"+"+coins+" 💰":"—")+'</div></div>';}).join("")+'</div>'+
+        '<div class="td-winner-wallet-status">'+(gameState.rewardsPaid?"✓ Rewards credited to winners’ wallets":"⚠ Wallet rewards could not be confirmed. Please contact support.")+'</div>'+
         '<button class="td-primary td-winner-close" id="td-game-close">Continue</button></div>';
       overlay.querySelector("#td-game-close")?.addEventListener("click",()=>{gameState=null;renderLobby();});
       return;
