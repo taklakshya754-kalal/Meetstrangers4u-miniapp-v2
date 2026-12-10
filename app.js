@@ -47,9 +47,6 @@ let mediaReadySent = false;
 let accountLoaded = false;
 let adsgramRewardBusy = false;
 let adsgramPendingClaimId = null;
-let adsgramInterstitialController = null;
-let adsgramInterstitialBusy = false;
-let adsgramLastInterstitialAt = 0;
 let exploreProfilesCompleted = 0;
 let callAttemptId = 0;
 let searchCancelledToastTimer = null;
@@ -509,7 +506,7 @@ const exploreState = {
 async function maybeShowExploreInterstitial() {
   exploreProfilesCompleted += 1;
   if (exploreProfilesCompleted % 3 === 0) {
-    await window.showAdsgramInterstitial?.("explore-three-profiles");
+    await window.showAdsgramRewardedPlacement?.("explore-three-profiles");
   }
 }
 
@@ -996,29 +993,7 @@ function earnCoinsScreen() {
   `;
 }
 
-async function showAdsgramInterstitial(reason) {
-  if (adsgramInterstitialBusy || Date.now() - adsgramLastInterstitialAt < 45000) return false;
-  if (!window.Adsgram || typeof window.Adsgram.init !== "function") return false;
-
-  adsgramInterstitialBusy = true;
-  adsgramLastInterstitialAt = Date.now();
-  try {
-    if (!adsgramInterstitialController) {
-      adsgramInterstitialController = window.Adsgram.init({ blockId: "int-63047" });
-    }
-    await adsgramInterstitialController.show();
-    return true;
-  } catch (err) {
-    console.warn("AdsGram interstitial unavailable at " + String(reason || "safe breakpoint") + ":", err?.message || err);
-    return false;
-  } finally {
-    adsgramInterstitialBusy = false;
-  }
-}
-
-window.showAdsgramInterstitial = showAdsgramInterstitial;
-
-async function submitAdsgramReward(claimId) {
+async function submitAdsgramReward(claimId, silentRewardNotice = false) {
   const response = await fetch(CALL_API + "/api/adsgram/reward", {
     method: "POST",
     headers: {
@@ -1033,10 +1008,13 @@ async function submitAdsgramReward(claimId) {
   if (state.account) state.account.coins = state.coins;
   accountLoaded = true;
   adsgramPendingClaimId = null;
-  alert("🎉 10 coins have been added to your wallet!");
+  if (silentRewardNotice) showSearchCancelledToast("🎉 +10 coins added to your wallet!");
+  else alert("🎉 10 coins have been added to your wallet!");
 }
 
-async function showAdsgramReward() {
+window.showAdsgramRewardedPlacement = showAdsgramReward;
+
+async function showAdsgramReward(reason = "") {
   if (adsgramRewardBusy) return;
   if (!tg?.initData) {
     alert("Please open MeetStrangers4u from Telegram to watch an ad.");
@@ -1050,7 +1028,7 @@ async function showAdsgramReward() {
     // If the ad completed but the reward request failed, retry the same
     // idempotent claim instead of asking the user to watch another ad.
     if (adsgramPendingClaimId) {
-      await submitAdsgramReward(adsgramPendingClaimId);
+      await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
       return;
     }
 
@@ -1070,9 +1048,11 @@ async function showAdsgramReward() {
       ? window.crypto.randomUUID()
       : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 
-    await submitAdsgramReward(adsgramPendingClaimId);
+    await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
   } catch (err) {
-    alert(err?.message || "The ad was skipped or could not be loaded. No coins were added.");
+    const message = err?.message || "The ad was skipped or could not be loaded. No coins were added.";
+    if (reason) showSearchCancelledToast(message);
+    else alert(message);
   } finally {
     adsgramRewardBusy = false;
     if (state.screen === "earn") render();
@@ -1693,7 +1673,7 @@ function finishCall(message) {
   state.screen = "call";
   render();
   if (wasConnected && !/coin balance ran out|connection was interrupted|secure call connection|unable to connect|connection closed|permission/i.test(String(message || ""))) {
-    window.showAdsgramInterstitial?.("call-ended");
+    window.showAdsgramRewardedPlacement?.("call-ended");
   }
 }
 
