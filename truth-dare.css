@@ -337,3 +337,36 @@
   #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
   #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{min-height:42px;padding:10px}
 }
+
+
+/* Room lobby: use the available screen height without shrinking the UI or clipping controls */
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn){
+  justify-content:space-between;
+  gap:10px;
+  padding:23px 19px 17px;
+}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-status{padding:13px 14px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-preview{padding:13px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-label{margin-bottom:10px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slots{gap:7px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slot{min-height:54px;padding:9px 12px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice{padding:12px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice .td-label{margin-bottom:8px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice button{min-height:42px;padding:10px 8px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-summary{gap:10px 12px;padding:14px 12px}
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
+#td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{min-height:50px;padding:15px}
+@media(max-height:740px){
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn){
+    justify-content:space-evenly;
+    gap:7px;
+    padding:15px 14px 12px;
+  }
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-status{padding:9px 11px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-preview{padding:9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slot{min-height:47px;padding:7px 10px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice{padding:9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-summary{padding:9px 10px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{min-height:44px;padding:11px}
+}
