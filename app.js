@@ -1032,8 +1032,7 @@ async function showAdsgramReward(reason = "") {
     // idempotent claim instead of asking the user to watch another ad.
     if (adsgramPendingClaimId) {
       await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
-    return true;
-      return;
+      return true;
     }
 
     if (!window.Adsgram || typeof window.Adsgram.init !== "function") {
@@ -1053,6 +1052,7 @@ async function showAdsgramReward(reason = "") {
       : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 
     await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
+    return true;
   } catch (err) {
     const message = err?.message || "The ad was skipped or could not be loaded. No coins were added.";
     if (reason) showSearchCancelledToast(message);
