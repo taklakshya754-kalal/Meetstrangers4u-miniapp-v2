@@ -7,10 +7,20 @@
 const http = require("http");
 const crypto = require("crypto");
 const WebSocket = require("ws");
+const { Pool } = require("pg");
 
 const PORT = Number(process.env.TRUTH_DARE_PORT || 3012);
 const HOST = process.env.TRUTH_DARE_HOST || "127.0.0.1";
 const BOT_TOKEN = process.env.BOT_TOKEN;
+const walletPool = process.env.DB_PASSWORD ? new Pool({
+  host: process.env.DB_HOST || "127.0.0.1",
+  port: Number(process.env.DB_PORT || 5432),
+  database: process.env.DB_NAME || "stranger_bot",
+  user: process.env.DB_USER || "m4_call_api",
+  password: process.env.DB_PASSWORD,
+  max: 4,
+  connectionTimeoutMillis: 5000
+}) : null;
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS || "https://meetstrangers4u-miniapp-v2.vercel.app")
     .split(",").map(v => v.trim()).filter(Boolean)
@@ -167,7 +177,35 @@ function removeFromQueue(player) {
     }
   }
 }
-function detachPlayer(player, reason) {
+async function chargeMidGameExit(player) {
+  if (player.midGameExitCharged) return;
+  player.midGameExitCharged = true;
+  if (!walletPool) {
+    console.error("Mid-game exit penalty skipped: DB_PASSWORD is not configured");
+    return;
+  }
+  try {
+    const result = await walletPool.query(
+      "UPDATE public.users SET coins = coins - 20 WHERE user_id = $1 AND coins >= 20 RETURNING coins",
+      [player.id]
+    );
+    if (result.rowCount) {
+      send(player.ws, "wallet-update", { coins: Number(result.rows[0].coins), deducted: 20, reason: "mid-game-exit" });
+    } else {
+      const balance = await walletPool.query("SELECT coins FROM public.users WHERE user_id = $1 LIMIT 1", [player.id]);
+      send(player.ws, "leave-penalty-failed", {
+        reason: balance.rowCount ? "insufficient-coins" : "user-not-found",
+        coins: balance.rowCount ? Number(balance.rows[0].coins || 0) : null,
+        required: 20
+      });
+    }
+  } catch (err) {
+    console.error("Mid-game exit wallet deduction failed for user " + player.id + ":", err.message);
+    send(player.ws, "leave-penalty-failed", { reason: "wallet-error", required: 20 });
+  }
+}
+async async function detachPlayer(player, reason) {
+  const leavingDuringGame = !!player.roomId && rooms.get(player.roomId)?.status === "game";
   removeFromQueue(player);
   if (player.roomId) {
     const room = rooms.get(player.roomId);
@@ -204,6 +242,7 @@ function detachPlayer(player, reason) {
   if (playersByUser.get(player.id) === player) playersByUser.delete(player.id);
   player.roomId = null;
   player.queueKey = null;
+  if (leavingDuringGame) await chargeMidGameExit(player);
 }
 function formRoom(list, count, mode) {
   const id = crypto.randomBytes(12).toString("hex");
@@ -451,8 +490,10 @@ wss.on("connection", (ws, req) => {
       return;
     }
     if (msg.type === "leave-room") {
-      detachPlayer(player, "left");
-      send(ws, "left-room");
+      detachPlayer(player, "left").then(() => send(ws, "left-room")).catch(err => {
+        console.error("Could not complete room leave:", err.message);
+        send(ws, "left-room");
+      });
       return;
     }
     const room = rooms.get(player.roomId);
@@ -469,8 +510,8 @@ wss.on("connection", (ws, req) => {
     send(ws, "error", { code: "UNKNOWN_ACTION" });
   });
 
-  ws.on("close", () => detachPlayer(player, "disconnected"));
-  ws.on("error", () => detachPlayer(player, "socket-error"));
+  ws.on("close", () => { detachPlayer(player, "disconnected").catch(err => console.error("Disconnect cleanup failed:", err.message)); });
+  ws.on("error", () => { detachPlayer(player, "socket-error").catch(err => console.error("Socket cleanup failed:", err.message)); });
 });
 
 server.listen(PORT, HOST, () => {
