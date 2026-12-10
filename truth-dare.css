@@ -370,3 +370,48 @@
   #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
   #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{min-height:44px;padding:11px}
 }
+
+/* Full-screen winner announcement and final reward ranking */
+#td-setup-overlay .td-winner-sheet{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:stretch;
+  gap:clamp(10px,2vh,18px);
+  width:min(100%,480px);
+  height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+  max-height:none;
+  min-height:0;
+  box-sizing:border-box;
+  overflow:hidden;
+  padding:clamp(20px,4vh,34px) clamp(18px,5vw,26px);
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(119,91,255,.2),transparent 55%),linear-gradient(160deg,#171b39,#11152c 72%);
+  border:1px solid rgba(160,145,255,.35);
+  border-radius:28px;
+}
+#td-setup-overlay .td-winner-glow{position:absolute;top:-110px;left:50%;width:260px;height:220px;transform:translateX(-50%);background:rgba(117,92,255,.16);filter:blur(55px);pointer-events:none}
+#td-setup-overlay .td-winner-kicker{position:relative;color:#b5a5ff;font-size:10px;font-weight:900;letter-spacing:2.2px}
+#td-setup-overlay .td-winner-trophy{position:relative;font-size:clamp(48px,9vh,76px);line-height:1.1;filter:drop-shadow(0 8px 18px rgba(255,190,60,.22))}
+#td-setup-overlay .td-winner-heading{position:relative;color:#fff;font-size:clamp(28px,5vh,40px);font-weight:900;letter-spacing:-1px}
+#td-setup-overlay .td-winner-champion{position:relative;color:#f5d77c;font-size:clamp(19px,3vh,25px);font-weight:900}
+#td-setup-overlay .td-winner-champion span{display:block;margin-top:4px;color:#b5a5ff;font-size:9px;letter-spacing:2px}
+#td-setup-overlay .td-winner-subtitle{color:#aeb5d2;font-size:12px}
+#td-setup-overlay .td-winner-ranking{display:flex;flex-direction:column;gap:8px;width:100%;margin:4px 0}
+#td-setup-overlay .td-winner-rank-row{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 13px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.045);text-align:left;box-sizing:border-box}
+#td-setup-overlay .td-winner-rank-row.rank-1{border-color:rgba(244,205,105,.42);background:rgba(244,205,105,.09)}
+#td-setup-overlay .td-winner-medal{width:32px;flex:0 0 32px;text-align:center;font-size:22px;font-weight:900}
+#td-setup-overlay .td-winner-player{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#td-setup-overlay .td-winner-player b{overflow:hidden;color:#f5f6ff;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+#td-setup-overlay .td-winner-player small{color:#aab1d0;font-size:11px}
+#td-setup-overlay .td-winner-coins{color:#72e5b8;font-size:14px;font-weight:900;white-space:nowrap}
+#td-setup-overlay .td-winner-wallet-status{color:#8fe3bd;font-size:11px;line-height:1.4}
+#td-setup-overlay .td-winner-close{position:relative;flex:0 0 auto;width:100%;min-height:52px;margin-top:3px}
+@media(max-height:680px){
+ #td-setup-overlay .td-winner-sheet{gap:8px;padding:14px}
+ #td-setup-overlay .td-winner-trophy{font-size:44px}
+ #td-setup-overlay .td-winner-heading{font-size:27px}
+ #td-setup-overlay .td-winner-rank-row{min-height:48px;padding:7px 10px}
+ #td-setup-overlay .td-winner-close{min-height:44px}
+}
