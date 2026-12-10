@@ -301,3 +301,39 @@
   #td-setup-overlay .td-lobby-sheet>.td-primary,
   #td-setup-overlay .td-lobby-sheet>.td-secondary{padding:12px}
 }
+
+
+/* Room lobby: fit every control inside the full-screen sheet on phones */
+@media(max-height:900px){
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn){
+    justify-content:flex-start;
+    gap:clamp(6px,1.05vh,10px);
+    padding-top:18px;
+    padding-bottom:12px;
+  }
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-kicker{margin-bottom:0}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-title{line-height:1.05}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-subtitle{margin:0}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-status{padding:9px 12px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-preview{padding:9px 11px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-label{margin-bottom:7px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slots{gap:6px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slot{min-height:48px;padding:7px 10px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice{padding:9px 11px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice .td-label{margin-bottom:5px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice button{min-height:38px;padding:8px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-summary{gap:7px 10px;padding:9px 11px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{padding:12px;min-height:46px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-footnote{font-size:9px}
+}
+@media(max-height:740px){
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn){gap:5px;padding:13px 14px 9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-status{padding:7px 10px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-room-preview{padding:7px 9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-slot{min-height:43px;padding:6px 9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-voice{padding:7px 9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn) .td-lobby-summary{padding:7px 9px}
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-primary,
+  #td-setup-overlay .td-lobby-sheet:has(.td-ready-btn)>.td-secondary{min-height:42px;padding:10px}
+}
