@@ -28,11 +28,11 @@
 .td-game-status{margin:10px 0;padding:10px 12px;border:1px solid rgba(153,129,255,.25);border-radius:12px;background:rgba(123,91,255,.08);color:#d5ceff;font-size:12px;text-align:center}
 .td-bottle-wrap{height:150px;margin:8px 0 2px;display:flex;align-items:center;justify-content:center;position:relative}
 .td-bottle{font-size:70px;filter:drop-shadow(0 12px 18px rgba(155,112,255,.35));transform:rotate(var(--td-rotation,0deg));}
-.td-bottle.td-spin-anim{animation:td-bottle-spin 12s linear both;will-change:transform}
+.td-bottle.td-spin-anim{animation:td-bottle-spin 10s linear both;will-change:transform}
 @keyframes td-bottle-spin{
   0%{transform:rotate(0deg);animation-timing-function:linear}
-  66.666%{transform:rotate(2880deg);animation-timing-function:cubic-bezier(.333,1,.667,1)}
-  100%{transform:rotate(var(--td-rotation,3360deg))}
+  60%{transform:rotate(2160deg);animation-timing-function:cubic-bezier(.25,1,.5,1)}
+  100%{transform:rotate(var(--td-rotation,2520deg))}
 }
 .td-selected{text-align:center;color:#aeb6d1;font-size:12px;margin:0 0 14px}.td-selected b{color:#f3edff}
 .td-score-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:14px;padding:12px;margin:12px 0}
