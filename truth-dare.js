@@ -14,7 +14,57 @@
   let rtcPendingSignals = [];
   let connectTimer = null, gameSpinTimer = null;
 
+  // Soft synthesized game audio; no external audio assets or network requests.
+  let gameAudioContext = null, lobbyTuneTimer = null, lobbyTuneStep = 0;
+  function getGameAudioContext() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!gameAudioContext) gameAudioContext = new AudioContextClass();
+      if (gameAudioContext.state === "suspended") gameAudioContext.resume().catch(() => {});
+      return gameAudioContext;
+    } catch (_) { return null; }
+  }
+  function playLobbyNote() {
+    const ctx = getGameAudioContext();
+    if (!ctx) return;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+    const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(notes[lobbyTuneStep % notes.length], now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.018, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.65);
+    lobbyTuneStep++;
+  }
+  function startLobbyTune() {
+    if (lobbyTuneTimer) return;
+    playLobbyNote();
+    lobbyTuneTimer = window.setInterval(playLobbyNote, 850);
+  }
+  function stopLobbyTune() {
+    if (lobbyTuneTimer) window.clearInterval(lobbyTuneTimer);
+    lobbyTuneTimer = null;
+  }
+  function playBottleSpinSound() {
+    const ctx = getGameAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 1.35);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+    gain.gain.setValueAtTime(0.032, now + 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 1.42);
+  }
+
   function close() {
+    stopLobbyTune();
     stopVoice();
     stopSocket(true);
     document.getElementById("td-setup-overlay")?.remove();
@@ -109,6 +159,7 @@
 
   }
   function renderLobby() {
+    startLobbyTune();
     const overlay = document.getElementById("td-setup-overlay");
     if (!overlay) return;
     const modeTitle = MODES.find(m=>m.id===lobbyState.mode)?.title || lobbyState.mode;
@@ -223,6 +274,7 @@
     if(socket && socket.readyState===WebSocket.OPEN) socket.send(JSON.stringify({type,...payload}));
   }
   function renderGame(spinning=false) {
+    stopLobbyTune();
     const overlay=document.getElementById("td-setup-overlay");
     if(!overlay || !gameState) return;
     const chatDraft=document.getElementById("td-chat-input")?.value||"";
@@ -262,7 +314,7 @@
       '<button class="td-secondary" id="td-game-leave">Leave Game</button><p class="td-footnote">Game score only · wallet coins are not used</p></div>';
     const chatInput=overlay.querySelector("#td-chat-input");if(chatInput)chatInput.value=chatDraft;
     const spinBtn=overlay.querySelector("#td-spin");
-    spinBtn?.addEventListener("click",()=>sendGameAction("spin"));
+    spinBtn?.addEventListener("click",()=>{playBottleSpinSound();sendGameAction("spin");});
     overlay.querySelector("#td-truth")?.addEventListener("click",()=>sendGameAction("choose-challenge",{choice:"truth"}));
     overlay.querySelector("#td-dare")?.addEventListener("click",()=>sendGameAction("choose-challenge",{choice:"dare"}));
     overlay.querySelector("#td-complete")?.addEventListener("click",()=>sendGameAction("submit-task"));
