@@ -246,29 +246,30 @@
 
  
 
-/* Live lobby screens: use the same full-size sheet and typography as the main Truth & Dare setup screen */
+/* Live lobby screens: full-screen layout, original component sizes, no scrolling */
 #td-setup-overlay:has(.td-lobby-sheet){
-  align-items:flex-end;
-  padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  align-items:center;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
 }
 #td-setup-overlay .td-lobby-sheet{
   display:flex;
   flex-direction:column;
-  gap:12px;
+  justify-content:space-between;
+  gap:0;
   width:min(100%,480px);
-  height:auto;
-  max-height:94vh;
+  height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+  max-height:none;
   min-height:0;
   box-sizing:border-box;
-  overflow:auto;
+  overflow:hidden;
   padding:23px 19px 17px;
 }
 #td-setup-overlay .td-lobby-sheet>.td-close{top:14px;right:15px;width:35px;height:35px}
-#td-setup-overlay .td-lobby-sheet>.td-kicker{margin:2px 42px 9px 0;font-size:10px}
-#td-setup-overlay .td-lobby-sheet>.td-title{font-size:29px;line-height:normal}
-#td-setup-overlay .td-lobby-sheet>.td-subtitle{margin:5px 0 20px;font-size:13px}
-#td-setup-overlay .td-lobby-status{flex:0 0 auto;margin:12px 0;padding:12px;font-size:12px;line-height:1.5}
-#td-setup-overlay .td-room-preview{flex:0 0 auto;min-height:initial;margin:18px 0;padding:13px;border-radius:16px}
+#td-setup-overlay .td-lobby-sheet>.td-kicker{margin:0 42px 0 0;font-size:10px;letter-spacing:2px}
+#td-setup-overlay .td-lobby-sheet>.td-title{font-size:29px;line-height:1.1;letter-spacing:-.8px}
+#td-setup-overlay .td-lobby-sheet>.td-subtitle{margin:0;font-size:13px}
+#td-setup-overlay .td-lobby-status{flex:0 0 auto;margin:0;padding:12px;font-size:12px;line-height:1.5}
+#td-setup-overlay .td-room-preview{flex:0 0 auto;min-height:initial;margin:0;padding:13px;border-radius:16px}
 #td-setup-overlay .td-room-label{margin-bottom:11px;font-size:10px}
 #td-setup-overlay .td-slots{gap:9px}
 #td-setup-overlay .td-slot{min-height:95px;height:auto;gap:4px;padding:10px 4px;border-radius:13px}
@@ -276,11 +277,11 @@
 #td-setup-overlay .td-slot b{font-size:11px;line-height:normal}
 #td-setup-overlay .td-slot small{font-size:9px;line-height:normal}
 #td-setup-overlay .td-slot-add{width:34px;height:30px;font-size:23px;margin-top:4px}
-#td-setup-overlay .td-lobby-decline{flex:0 0 auto;margin:11px 0;padding:12px;font-size:12px;line-height:1.5}
-#td-setup-overlay .td-add-player-form{flex:0 0 auto;gap:9px;margin:12px 0;padding:12px}
+#td-setup-overlay .td-lobby-decline{flex:0 0 auto;margin:0;padding:12px;font-size:12px;line-height:1.5}
+#td-setup-overlay .td-add-player-form{flex:0 0 auto;gap:9px;margin:0;padding:12px}
 #td-setup-overlay .td-add-player-form input{padding:12px;font-size:13px}
 #td-setup-overlay .td-add-player-form .td-primary{padding:12px}
-#td-setup-overlay .td-lobby-voice{flex:0 0 auto;margin:13px 0;padding:12px;border-radius:14px}
+#td-setup-overlay .td-lobby-voice{flex:0 0 auto;margin:0;padding:12px;border-radius:14px}
 #td-setup-overlay .td-lobby-voice .td-label{margin-bottom:10px;font-size:10px}
 #td-setup-overlay .td-lobby-voice .td-voice-state{font-size:11px;line-height:normal}
 #td-setup-overlay .td-lobby-voice .td-action-grid{gap:9px}
@@ -289,4 +290,4 @@
 #td-setup-overlay .td-lobby-summary b{font-size:12px}
 #td-setup-overlay .td-lobby-sheet>.td-primary,
 #td-setup-overlay .td-lobby-sheet>.td-secondary{flex:0 0 auto;min-height:initial;margin:0;padding:15px;border-radius:14px;font-size:14px}
-#td-setup-overlay .td-lobby-sheet>.td-footnote{flex:0 0 auto;margin:12px 0 0;font-size:10px;line-height:normal}
+#td-setup-overlay .td-lobby-sheet>.td-footnote{flex:0 0 auto;margin:0;font-size:10px;line-height:normal}
