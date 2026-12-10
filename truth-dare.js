@@ -8,6 +8,7 @@
   // Configure this hostname when the separate Truth or Dare service is deployed.
   const WS_ENDPOINT = window.TRUTH_DARE_WS_URL || "wss://truth-dare.lxreward.xyz/ws";
   let selectedMode = "normal", selectedPlayers = 2, socket = null, currentOverlay = null;
+  let lobbyAudioAllowed = true;
   let lobbyState = { status: "idle", players: [], roomId: null, ready: false, target: 1000, count: 2, mode: "normal" };
   let gameState = null;
   let voiceState = { active:false, muted:false, soundMuted:false, busy:false, stream:null, peers:new Map(), iceServers:[], error:null };
@@ -60,7 +61,7 @@
     lobbyTuneStep++;
   }
   function startLobbyTune() {
-    if (lobbyTuneTimer) return;
+    if (!lobbyAudioAllowed || lobbyTuneTimer) return;
     playLobbyPhrase();
     lobbyTuneTimer = window.setInterval(playLobbyPhrase, 2700);
   }
@@ -183,6 +184,7 @@
   }
   function open() {
     if (document.getElementById("td-setup-overlay")) return;
+    lobbyAudioAllowed = true;
     const overlay = document.createElement("div");
     overlay.id = "td-setup-overlay"; overlay.className = "td-overlay"; currentOverlay = overlay;
     overlay.innerHTML = `<div class="td-sheet" role="dialog" aria-modal="true" aria-label="Truth or Dare setup">
@@ -229,7 +231,7 @@
 
   }
   function renderLobby() {
-    startLobbyTune();
+    if (lobbyAudioAllowed) startLobbyTune(); else stopLobbyTune();
     const overlay = document.getElementById("td-setup-overlay");
     if (!overlay) return;
     const modeTitle = MODES.find(m=>m.id===lobbyState.mode)?.title || lobbyState.mode;
@@ -403,7 +405,7 @@
     overlay.querySelector("#td-chat-input")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendChat();});
     const log=overlay.querySelector("#td-chat-log");if(log)log.scrollTop=log.scrollHeight;
     overlay.querySelector("#td-game-leave")?.addEventListener("click",close);
-    overlay.querySelector("#td-game-exit")?.addEventListener("click",()=>{gameState=null;renderLobby();});
+    overlay.querySelector("#td-game-exit")?.addEventListener("click",close);
     overlay.querySelector("#td-game-close")?.addEventListener("click",()=>{gameState=null;renderLobby();});
   }
 
@@ -509,6 +511,11 @@
     ws.onerror=()=>{lobbyState.status="offline";renderLobby();};ws.onclose=()=>{if(socket===ws&&!["starting"].includes(lobbyState.status)){lobbyState.status="offline";renderLobby();}};
   }
 
+  window.addEventListener("truth-dare-screen-change", event => {
+    lobbyAudioAllowed = event.detail?.screen === "funzone";
+    if (!lobbyAudioAllowed || gameState || !document.getElementById("td-setup-overlay")) stopLobbyTune();
+    else startLobbyTune();
+  });
   window.openTruthDareSetup=open;
   const queryStartParam=new URLSearchParams(location.search).get("tdjoin");
   const telegramStartParam=window.Telegram?.WebApp?.initDataUnsafe?.start_param;
