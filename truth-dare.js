@@ -347,6 +347,8 @@
     stopLobbyTune();
     const overlay=document.getElementById("td-setup-overlay");
     if(!overlay || !gameState) return;
+    const existingBottle=overlay.querySelector(".td-bottle.td-spin-anim");
+    const preservedSpinTime=existingBottle?.getAnimations?.()[0]?.currentTime ?? null;
     const chatDraft=document.getElementById("td-chat-input")?.value||"";
     const players=gameState.players||lobbyState.players||[];
     const scores=gameState.scores||{};
@@ -371,7 +373,7 @@
       '<button class="td-close" id="td-game-exit" type="button" aria-label="Leave game">×</button>'+
       '<div class="td-kicker">LIVE GAME · ROUND '+Number(gameState.round||0)+'</div><div class="td-title">Truth <span>or</span> Dare</div>'+
       '<div class="td-game-status">'+esc(gameState.resultText||((phase==="spin")?"Ready for the next spin":phase==="choose"?"Choose your challenge":phase==="task"?"Challenge time!":phase==="verify"?"Players are verifying": "Game finished"))+'</div>'+
-      '<div class="td-bottle-wrap"><div class="td-bottle '+(spinning?"td-spin-anim":"")+'" style="--td-rotation:'+Number(gameState.spinRotation||0)+'deg">🍾</div></div>'+
+      '<div class="td-bottle-wrap"><div class="td-bottle '+(phase==="spin-animation"?"td-spin-anim":"")+'" style="--td-rotation:'+Number(gameState.spinRotation||0)+'deg">🍾</div></div>'+
       '<div class="td-selected">'+(phase==="spin-animation"?'':active?'Selected: <b>'+esc(active.name)+'</b>':(phase==="choose"?'Choose Truth or Dare':'Spin to select a player'))+'</div>'+
       '<div class="td-winner-rewards"><div class="td-winner-rewards-title">🏆 WINNER REWARDS</div><div class="td-reward-row"><span>🥇 <b>1st Prize</b></span><strong>100 Coins 💰</strong></div><div class="td-reward-row"><span>🥈 <b>2nd Prize</b></span><strong>'+secondPrize+' Coins 💰</strong></div>'+'<p>Winning coins will be added to your wallet.</p></div>'+
 
@@ -382,6 +384,8 @@
       (gameState.ranked&&phase==="finished"?'<div class="td-score-panel"><div class="td-label">FINAL RANKING</div>'+rank.map((p,i)=>'<div class="td-score-row"><span>'+(i+1)+'. '+esc(p.name)+'</span><b>'+Number(p.score||0)+' Score</b></div>').join("")+'</div>':'')+
       '<div class="td-voice-panel"><div class="td-label">VOICE CHAT · OPTIONAL</div><div class="td-voice-state">'+(voiceState.active?(voiceState.muted?"Mic muted":"Microphone on"):voiceState.busy?"Requesting microphone…":"Tap to join voice")+'</div>'+(voiceState.error?'<p class="td-voice-error">'+esc(voiceState.error)+'</p>':'')+(voiceState.active?'<div class="td-action-grid"><button class="td-primary td-voice-mute" id="td-voice-mute">'+(voiceState.muted?"🔊 Unmute":"🔇 Mute")+'</button><button class="td-secondary" id="td-voice-stop">Leave Voice</button></div>':'<button class="td-primary td-voice-start" id="td-voice-start" '+(voiceState.busy?'disabled':'')+'>🎙️ Join Voice Chat</button>')+'</div>'+'<div class="td-chat-panel"><div class="td-label">ROOM CHAT</div><div class="td-chat-log" id="td-chat-log">'+chatRows+'</div><div class="td-chat-input"><input id="td-chat-input" maxlength="240" placeholder="Message players…"><button id="td-chat-send">Send</button></div></div>'+
       '<button class="td-secondary" id="td-game-leave">Leave Game</button><p class="td-footnote">Game score only · wallet coins are not used</p></div>';
+    const newBottle=overlay.querySelector(".td-bottle.td-spin-anim");
+    if(newBottle && preservedSpinTime!==null){const spinAnimation=newBottle.getAnimations?.()[0];if(spinAnimation)spinAnimation.currentTime=preservedSpinTime;}
     const chatInput=overlay.querySelector("#td-chat-input");if(chatInput)chatInput.value=chatDraft;
     const spinBtn=overlay.querySelector("#td-spin");
     spinBtn?.addEventListener("click",()=>{playBottleSpinSound(12000);sendGameAction("spin");});
@@ -472,7 +476,7 @@
       if(data.type==="ready-update"){lobbyState.players=data.players||lobbyState.players;renderLobby();}
       if(data.type==="game-start"){lobbyState.status="starting";lobbyState.players=data.players||lobbyState.players;renderLobby();}
       if(data.type==="game-state"){gameState={...data,userId:String(window.Telegram.WebApp.initDataUnsafe?.user?.id||""),chat:[],resultText:null,selectedId:null,votes:{},yes:0,requiredVotes:0,phase:"spin"};renderGame();}
-      if(data.type==="bottle-spin"&&gameState){gameState.round=data.round;gameState.selectedId=data.selectedId;gameState.resultText=null;gameState.phase="spin-animation";const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId);gameState.spinRotation=1440+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length);renderGame(true);if(gameSpinTimer)clearTimeout(gameSpinTimer);gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},12000);}
+      if(data.type==="bottle-spin"&&gameState){gameState.round=data.round;gameState.selectedId=data.selectedId;gameState.resultText=null;gameState.phase="spin-animation";const idx=(gameState.players||[]).findIndex(p=>p.id===data.selectedId);gameState.spinRotation=4320+Math.max(0,idx)*360/Math.max(1,(gameState.players||[]).length);renderGame(true);if(gameSpinTimer)clearTimeout(gameSpinTimer);gameSpinTimer=setTimeout(()=>{if(gameState){gameState.phase="choose";renderGame();}gameSpinTimer=null;},12000);}
       if(data.type==="challenge"&&gameState){gameState.challenge=data.challenge;gameState.phase="task";gameState.resultText="Selected player: choose and complete the task";renderGame();}
       if(data.type==="task-submitted"&&gameState){gameState.challenge=data.challenge;gameState.phase="verify";gameState.votes={};gameState.requiredVotes=data.requiredVotes;gameState.yes=0;gameState.resultText="Others: verify whether the task was completed";renderGame();}
       if(data.type==="verification-update"&&gameState){gameState.votes=data.votes||{};gameState.yes=data.yes||0;gameState.no=data.no||0;gameState.requiredVotes=data.required||gameState.requiredVotes;renderGame();}
