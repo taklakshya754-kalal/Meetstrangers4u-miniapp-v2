@@ -31,8 +31,8 @@
 .td-bottle.td-spin-anim{animation:td-bottle-spin 12s linear both;will-change:transform}
 @keyframes td-bottle-spin{
   0%{transform:rotate(0deg);animation-timing-function:linear}
-  66.666%{transform:rotate(2880deg);animation-timing-function:ease-out}
-  100%{transform:rotate(var(--td-rotation,4320deg))}
+  66.666%{transform:rotate(2880deg);animation-timing-function:cubic-bezier(.333,1,.667,1)}
+  100%{transform:rotate(var(--td-rotation,3360deg))}
 }
 .td-selected{text-align:center;color:#aeb6d1;font-size:12px;margin:0 0 14px}.td-selected b{color:#f3edff}
 .td-score-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:14px;padding:12px;margin:12px 0}
