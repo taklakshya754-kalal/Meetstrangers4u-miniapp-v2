@@ -28,7 +28,7 @@
 .td-game-status{margin:10px 0;padding:10px 12px;border:1px solid rgba(153,129,255,.25);border-radius:12px;background:rgba(123,91,255,.08);color:#d5ceff;font-size:12px;text-align:center}
 .td-bottle-wrap{height:150px;margin:8px 0 2px;display:flex;align-items:center;justify-content:center;position:relative}
 .td-bottle{font-size:70px;filter:drop-shadow(0 12px 18px rgba(155,112,255,.35));transform:rotate(var(--td-rotation,0deg));}
-.td-bottle.td-spin-anim{animation:td-bottle-spin 6.3s cubic-bezier(.14,.74,.15,1) forwards}
+.td-bottle.td-spin-anim{animation:td-bottle-spin 12.6s cubic-bezier(.05,.78,.16,1) forwards}
 @keyframes td-bottle-spin{from{transform:rotate(0deg)}to{transform:rotate(var(--td-rotation,1440deg))}}
 .td-selected{text-align:center;color:#aeb6d1;font-size:12px;margin:0 0 14px}.td-selected b{color:#f3edff}
 .td-score-panel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:14px;padding:12px;margin:12px 0}
