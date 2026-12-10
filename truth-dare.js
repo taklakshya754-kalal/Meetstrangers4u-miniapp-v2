@@ -9,6 +9,7 @@
   const WS_ENDPOINT = window.TRUTH_DARE_WS_URL || "wss://truth-dare.lxreward.xyz/ws";
   let selectedMode = "normal", selectedPlayers = 2, socket = null, currentOverlay = null;
   let lobbyAudioAllowed = true;
+  let lobbySoundEnabled = true;
   let lobbyState = { status: "idle", players: [], roomId: null, ready: false, target: 1000, count: 2, mode: "normal" };
   let gameState = null;
   let voiceState = { active:false, muted:false, soundMuted:false, busy:false, stream:null, peers:new Map(), iceServers:[], error:null };
@@ -61,7 +62,7 @@
     lobbyTuneStep++;
   }
   function startLobbyTune() {
-    if (!lobbyAudioAllowed || lobbyTuneTimer) return;
+    if (!lobbyAudioAllowed || !lobbySoundEnabled || lobbyTuneTimer) return;
     playLobbyPhrase();
     lobbyTuneTimer = window.setInterval(playLobbyPhrase, 2700);
   }
@@ -281,7 +282,7 @@
       <div class="td-room-preview"><div class="td-room-label">PLAYERS · ${list.length}/${lobbyState.count}</div><div class="td-slots">${slots}</div></div>
       ${lobbyState.notice?`<div class="td-lobby-decline">${esc(lobbyState.notice)}</div>`:""}
       ${lobbyState.addInviteOpen?`<div class="td-add-player-form"><input id="td-add-player-id" type="text" inputmode="numeric" maxlength="16" placeholder="Telegram User ID"><button class="td-primary" id="td-send-player-invite" type="button">Send Invitation</button></div>`:""}
-      ${((lobbyState.isCustom&&["waiting","room"].includes(lobbyState.status))||(!lobbyState.isCustom&&["room","starting"].includes(lobbyState.status)))?`<div class="td-lobby-voice"><div class="td-label">VOICE CHAT · LOBBY</div><div class="td-voice-state">${voiceState.active?"Voice chat connected":voiceState.busy?"Connecting microphone…":"Join voice to talk before the game"}</div>${voiceState.error?`<p class="td-voice-error">${esc(voiceState.error)}</p>`:""}<div class="td-action-grid">${voiceState.active?`<button class="td-secondary" id="td-lobby-mic">${voiceState.muted?"🎙️ Unmute Microphone":"🔇 Mute Microphone"}</button><button class="td-secondary" id="td-lobby-sound">${voiceState.soundMuted?"🔊 Sound On":"🔈 Sound Off"}</button><button class="td-secondary" id="td-lobby-voice-leave">Leave Voice</button>`:`<button class="td-primary td-voice-start" id="td-lobby-voice-join" ${voiceState.busy?"disabled":""}>🎙️ Join Voice Chat</button><button class="td-secondary" id="td-lobby-sound">${voiceState.soundMuted?"🔊 Sound On":"🔈 Sound Off"}</button>`}</div></div>`:""}
+      ${((lobbyState.isCustom&&["waiting","room"].includes(lobbyState.status))||(!lobbyState.isCustom&&["room","starting"].includes(lobbyState.status)))?`<div class="td-lobby-voice"><div class="td-label">VOICE CHAT · LOBBY</div><div class="td-voice-state">${voiceState.active?"Voice chat connected":voiceState.busy?"Connecting microphone…":"Join voice to talk before the game"}</div>${voiceState.error?`<p class="td-voice-error">${esc(voiceState.error)}</p>`:""}<div class="td-action-grid">${voiceState.active?`<button class="td-secondary" id="td-lobby-mic">${voiceState.muted?"🎙️ Unmute Microphone":"🔇 Mute Microphone"}</button><button class="td-secondary" id="td-lobby-sound">${lobbySoundEnabled?"🔈 Sound Off":"🔊 Sound On"}</button><button class="td-secondary" id="td-lobby-voice-leave">Leave Voice</button>`:`<button class="td-primary td-voice-start" id="td-lobby-voice-join" ${voiceState.busy?"disabled":""}>🎙️ Join Voice Chat</button><button class="td-secondary" id="td-lobby-sound">${voiceState.soundMuted?"🔊 Sound On":"🔈 Sound Off"}</button>`}</div></div>`:""}
       <div class="td-lobby-summary"><span>Mode</span><b>${esc(modeTitle)}</b><span>Win target</span><b>1000 Score</b><span>Room</span><b>${lobbyState.roomId?esc(lobbyState.roomId.slice(0,8)):'Searching…'}</b></div>
       ${lobbyState.status==="room" ? `<button class="td-primary td-ready-btn" type="button">${lobbyState.ready?'✓ Ready — Tap to Unready':'I’m Ready'}</button>` : ""}
       ${(lobbyState.status==="offline" || lobbyState.status==="closed") ? `<button class="td-primary td-retry-btn" type="button">Retry Matchmaking</button>` : ""}
@@ -353,7 +354,13 @@
     }catch(err){voiceState.busy=false;voiceState.active=false;voiceState.error=err?.name==="NotAllowedError"?"Microphone permission was denied.":(err?.message||"Could not start voice.");if(voiceState.stream)voiceState.stream.getTracks().forEach(t=>t.stop());voiceState.stream=null;gameState?renderGame():renderLobby();}
   }
   function toggleVoiceMute(){if(!voiceState.active||!voiceState.stream)return;voiceState.muted=!voiceState.muted;voiceState.stream.getAudioTracks().forEach(t=>t.enabled=!voiceState.muted);gameState?renderGame():renderLobby();}
-  function toggleSoundMute(){voiceState.soundMuted=!voiceState.soundMuted;document.querySelectorAll("[id^=td-remote-audio-]").forEach(a=>a.volume=voiceState.soundMuted?0:1);gameState?renderGame():renderLobby();}
+  function toggleSoundMute(){
+    lobbySoundEnabled=!lobbySoundEnabled;
+    voiceState.soundMuted=!lobbySoundEnabled;
+    document.querySelectorAll("[id^=td-remote-audio-]").forEach(a=>a.volume=voiceState.soundMuted?0:1);
+    if(lobbySoundEnabled&&lobbyAudioAllowed&&!gameState)startLobbyTune();else stopLobbyTune();
+    renderLobby();
+  }
   function stopVoice(){
     if(voiceState.active&&socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"voice-status",active:false}));
     voiceState.peers.forEach(peer=>{try{peer.pc.close();}catch(_){}});
@@ -450,6 +457,7 @@
       if(data.type==="wallet-update"){
         window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
         if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        if(Number(data.awarded)>0)showToast(data.awarded+" winner coins added to your wallet!");
         return;
       }
       if(data.type==="leave-penalty-failed"){
@@ -470,7 +478,7 @@
       if(data.type==="task-submitted" && gameState){ gameState.challenge=data.challenge; gameState.phase="verify"; gameState.votes={}; gameState.requiredVotes=data.requiredVotes; gameState.yes=0; gameState.resultText="Others: verify whether the task was completed"; renderGame(); }
       if(data.type==="verification-update" && gameState){ gameState.votes=data.votes||{}; gameState.yes=data.yes||0; gameState.no=data.no||0; gameState.requiredVotes=data.required||gameState.requiredVotes; renderGame(); }
       if(data.type==="challenge-result" && gameState){ gameState.scores=data.scores||gameState.scores; gameState.phase=data.nextPhase||"spin"; gameState.challenge=null; gameState.votes={}; gameState.ranked=data.ranked; gameState.resultText=data.skipped?"Challenge skipped · "+data.delta+" Score":data.accepted?"Verified · +"+data.delta+" Score":"Verification failed · no score"; renderGame(); }
-      if(data.type==="game-over" && gameState){ gameState.phase="finished"; gameState.ranked=data.ranked; gameState.resultText="🏆 "+data.winner.name+" wins!"; renderGame(); }
+      if(data.type==="game-over" && gameState){ gameState.phase="finished"; gameState.ranked=data.ranked; gameState.payouts=data.payouts||[]; gameState.rewardsPaid=!!data.rewardsPaid; gameState.resultText="🏆 "+data.winner.name+" wins!"; renderGame(); }
       if(data.type==="chat-message" && gameState){ gameState.chat=(gameState.chat||[]).concat(data).slice(-40); renderGame(); }
       if(data.type==="rtc-signal" && (gameState||lobbyState.isCustom||["room","starting"].includes(lobbyState.status))){ handleRtcSignal(String(data.from||""),data.signal).catch(()=>{}); }
       if(data.type==="player-left" && gameState){ closeVoicePeerFor(data.playerId); gameState.players=data.players||[]; renderGame(); }
@@ -502,6 +510,7 @@
       if(data.type==="wallet-update"){
         window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
         if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        if(Number(data.awarded)>0)showToast(data.awarded+" winner coins added to your wallet!");
         return;
       }
       if(data.type==="leave-penalty-failed"){
@@ -544,6 +553,7 @@
       if(data.type==="wallet-update"){
         window.dispatchEvent(new CustomEvent("truth-dare-wallet-update",{detail:{coins:data.coins}}));
         if(Number(data.deducted)===20)showToast("20 coins deducted for leaving the game.");
+        if(Number(data.awarded)>0)showToast(data.awarded+" winner coins added to your wallet!");
         return;
       }
       if(data.type==="leave-penalty-failed"){
