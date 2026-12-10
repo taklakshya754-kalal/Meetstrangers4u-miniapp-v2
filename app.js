@@ -47,6 +47,10 @@ let mediaReadySent = false;
 let accountLoaded = false;
 let adsgramRewardBusy = false;
 let adsgramPendingClaimId = null;
+let adsgramInterstitialController = null;
+let adsgramInterstitialBusy = false;
+let adsgramLastInterstitialAt = 0;
+let exploreProfilesCompleted = 0;
 let callAttemptId = 0;
 let searchCancelledToastTimer = null;
 
@@ -502,6 +506,13 @@ const exploreState = {
   photoUrl: ""
 };
 
+async function maybeShowExploreInterstitial() {
+  exploreProfilesCompleted += 1;
+  if (exploreProfilesCompleted % 3 === 0) {
+    await window.showAdsgramInterstitial?.("explore-three-profiles");
+  }
+}
+
 async function loadExplore() {
   if (state.screen !== "explore-profiles" || exploreState.loading || exploreState.submitting) return;
 
@@ -583,6 +594,7 @@ async function reactToExplore(reaction) {
     }
 
     exploreState.profiles.shift();
+    await maybeShowExploreInterstitial();
 
     if (exploreState.profiles.length) {
       const next = exploreState.profiles[0];
@@ -709,6 +721,7 @@ async function sendExploreMessage(messageKey) {
     if (exploreState.photoUrl) URL.revokeObjectURL(exploreState.photoUrl);
     exploreState.photoUrl = "";
     exploreState.profiles.shift();
+    await maybeShowExploreInterstitial();
 
     if (exploreState.profiles.length) {
       const next = exploreState.profiles[0];
@@ -974,10 +987,36 @@ function earnCoinsScreen() {
       </div>
       <button class="primary-button" onclick="showAdsgramReward()" ${adsgramRewardBusy ? "disabled" : ""}>${adsgramRewardBusy ? "Opening Ad..." : adsgramPendingClaimId ? "Retry Reward" : "▶ Watch Ad"}</button>
       <p class="earn-note">Complete the full ad to receive 10 coins. Skipped or failed ads do not earn coins.</p>
+      <div class="adsgram-task-wrap">
+        <p class="adsgram-task-heading">OPTIONAL SPONSORED TASK</p>
+        <adsgram-task data-block-id="task-63048" data-debug="false"></adsgram-task>
+      </div>
     </section>
     ${bottomNav()}
   `;
 }
+
+async function showAdsgramInterstitial(reason) {
+  if (adsgramInterstitialBusy || Date.now() - adsgramLastInterstitialAt < 45000) return false;
+  if (!window.Adsgram || typeof window.Adsgram.init !== "function") return false;
+
+  adsgramInterstitialBusy = true;
+  adsgramLastInterstitialAt = Date.now();
+  try {
+    if (!adsgramInterstitialController) {
+      adsgramInterstitialController = window.Adsgram.init({ blockId: "int-63047" });
+    }
+    await adsgramInterstitialController.show();
+    return true;
+  } catch (err) {
+    console.warn("AdsGram interstitial unavailable at " + String(reason || "safe breakpoint") + ":", err?.message || err);
+    return false;
+  } finally {
+    adsgramInterstitialBusy = false;
+  }
+}
+
+window.showAdsgramInterstitial = showAdsgramInterstitial;
 
 async function submitAdsgramReward(claimId) {
   const response = await fetch(CALL_API + "/api/adsgram/reward", {
@@ -1640,6 +1679,7 @@ function cancelActiveSearch() {
 }
 
 function finishCall(message) {
+  const wasConnected = state.call.status === "connected";
   callAttemptId++;
   cleanupCallResources();
   if (callSocket) {
@@ -1652,6 +1692,9 @@ function finishCall(message) {
   state.call.sessionId = null;
   state.screen = "call";
   render();
+  if (wasConnected && !/coin balance ran out|connection was interrupted|secure call connection|unable to connect|connection closed|permission/i.test(String(message || ""))) {
+    window.showAdsgramInterstitial?.("call-ended");
+  }
 }
 
 function cancelRandomCall() {
