@@ -114,3 +114,30 @@
   background:rgba(255,208,112,.07);
   color:#F3D58B;
 }
+
+
+/* AdsGram Task block — scoped to the Earn Coins page */
+#app .profile-subpage .adsgram-task-wrap{
+  width:100%;
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid rgba(143,112,255,.18);
+}
+#app .profile-subpage .adsgram-task-heading{
+  margin:0 0 12px;
+  color:#A99AFF;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:1.2px;
+}
+#app .profile-subpage adsgram-task{
+  display:block;
+  width:100%;
+  --adsgram-task-font-size:14px;
+  --adsgram-task-icon-size:42px;
+  --adsgram-task-icon-title-gap:12px;
+  --adsgram-task-button-width:76px;
+  --adsgram-task-icon-border-radius:10px;
+  color:#F6F6FF;
+  font-family:inherit;
+}

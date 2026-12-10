@@ -1,0 +1,20 @@
+name: AdsGram frontend safety checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  frontend-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check main mini app JavaScript
+        run: node --check app.js
+      - name: Check Truth or Dare JavaScript
+        run: node --check truth-dare.js
