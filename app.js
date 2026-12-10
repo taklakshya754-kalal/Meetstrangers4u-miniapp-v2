@@ -50,6 +50,8 @@ let adsgramPendingClaimId = null;
 let exploreProfilesCompleted = 0;
 let navigationTapCount = 0;
 let callAttemptId = 0;
+let successfulRandomCallsSinceAd = 0;
+try { successfulRandomCallsSinceAd = Number(localStorage.getItem("m4_random_calls_since_ad") || 0); } catch (_) {}
 let searchCancelledToastTimer = null;
 
 function icon(name) {
@@ -1030,7 +1032,7 @@ async function showAdsgramReward(reason = "") {
     // idempotent claim instead of asking the user to watch another ad.
     if (adsgramPendingClaimId) {
       await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
-      return;
+      return true;
     }
 
     if (!window.Adsgram || typeof window.Adsgram.init !== "function") {
@@ -1050,10 +1052,12 @@ async function showAdsgramReward(reason = "") {
       : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 
     await submitAdsgramReward(adsgramPendingClaimId, Boolean(reason));
+    return true;
   } catch (err) {
     const message = err?.message || "The ad was skipped or could not be loaded. No coins were added.";
     if (reason) showSearchCancelledToast(message);
     else alert(message);
+    return false;
   } finally {
     adsgramRewardBusy = false;
     if (state.screen === "earn") render();
@@ -1273,7 +1277,10 @@ async function startRandomCall(callType) {
   }
 
   cleanupCallResources();
-  state.call = { type, status: "searching", sessionId: null, startedAt: null, message: "" };
+  if (!await showAdsgramReward("call-before-connect")) return;
+  if (attemptId !== callAttemptId || state.screen !== originScreen) return;
+
+  state.call = { type, mode: "random", status: "searching", sessionId: null, startedAt: null, message: "" };
   state.history.push(state.screen);
   state.screen = "call";
   render();
@@ -1683,7 +1690,18 @@ function finishCall(message) {
   state.screen = "call";
   render();
   if (wasConnected && !/coin balance ran out|connection was interrupted|secure call connection|unable to connect|connection closed|permission/i.test(String(message || ""))) {
-    window.showAdsgramRewardedPlacement?.("call-ended");
+    if (state.call.mode === "random") {
+      successfulRandomCallsSinceAd++;
+      if (successfulRandomCallsSinceAd >= 2) {
+        successfulRandomCallsSinceAd = 0;
+        try { localStorage.setItem("m4_random_calls_since_ad", "0"); } catch (_) {}
+        window.showAdsgramRewardedPlacement?.("random-two-successful-calls");
+      } else {
+        try { localStorage.setItem("m4_random_calls_since_ad", String(successfulRandomCallsSinceAd)); } catch (_) {}
+      }
+    } else {
+      window.showAdsgramRewardedPlacement?.("call-ended");
+    }
   }
 }
 
@@ -1850,6 +1868,9 @@ async function sendInvitation() {
   closePartnerSocket();
 
   const callType = state.call.type === "Video" ? "video" : "voice";
+  if (!await showAdsgramReward("call-before-connect")) return;
+  if (attemptId !== callAttemptId) return;
+
   state.call.mode = "partner";
   state.call.status = "inviting";
   state.call.message = "Preparing your invitation...";
@@ -1946,6 +1967,8 @@ async function acceptPartnerInvitation(code, requestedType) {
   cleanupCallResources();
   closePartnerSocket();
 
+  if (!await showAdsgramReward("call-before-connect")) return;
+
   state.call = {
     type,
     mode: "partner",
@@ -1980,6 +2003,8 @@ async function acceptBotPartnerInvitation(code, role, requestedType) {
 
   cleanupCallResources();
   closePartnerSocket();
+
+  if (!await showAdsgramReward("call-before-connect")) return;
 
   state.call = {
     type,
