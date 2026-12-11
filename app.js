@@ -26,6 +26,10 @@ const state = {
 };
 
 const CALL_API = "https://call.lxreward.xyz";
+const EXPLORE_PHOTO_REMOVED_USER_IDS = new Set(["8134308615"]);
+function isExplorePhotoRemoved(userId) {
+  return EXPLORE_PHOTO_REMOVED_USER_IDS.has(String(userId ?? ""));
+}
 window.addEventListener("truth-dare-wallet-update", event => {
   const coins = Number(event.detail?.coins);
   if (!Number.isFinite(coins)) return;
@@ -548,16 +552,18 @@ async function loadExplore() {
 
     if (exploreState.profiles.length) {
       const profile = exploreState.profiles[0];
-      const photoPath = profile.photoUrl || ("/api/explore/photo/" + encodeURIComponent(profile.user_id));
-      const photoResponse = await fetch(
-        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
-        { headers }
-      );
+      if (!isExplorePhotoRemoved(profile.user_id)) {
+        const photoPath = profile.photoUrl || ("/api/explore/photo/" + encodeURIComponent(profile.user_id));
+        const photoResponse = await fetch(
+          photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+          { headers, cache: "no-store" }
+        );
 
-      if (!photoResponse.ok) throw new Error("Could not load this profile photo.");
+        if (!photoResponse.ok) throw new Error("Could not load this profile photo.");
 
-      const photoBlob = await photoResponse.blob();
-      exploreState.photoUrl = URL.createObjectURL(photoBlob);
+        const photoBlob = await photoResponse.blob();
+        exploreState.photoUrl = URL.createObjectURL(photoBlob);
+      }
     }
   } catch (err) {
     exploreState.error = err.message || "Something went wrong.";
@@ -598,13 +604,15 @@ async function reactToExplore(reaction) {
 
     if (exploreState.profiles.length) {
       const next = exploreState.profiles[0];
-      const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
-      const photoResponse = await fetch(
-        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
-        { headers: { "X-Telegram-Init-Data": tg.initData } }
-      );
-      if (!photoResponse.ok) throw new Error("Could not load the next profile photo.");
-      exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
+      if (!isExplorePhotoRemoved(next.user_id)) {
+        const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
+        const photoResponse = await fetch(
+          photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+          { headers: { "X-Telegram-Init-Data": tg.initData }, cache: "no-store" }
+        );
+        if (!photoResponse.ok) throw new Error("Could not load the next profile photo.");
+        exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
+      }
     } else {
       exploreState.loading = false;
       exploreState.submitting = false;
@@ -725,16 +733,18 @@ async function sendExploreMessage(messageKey) {
 
     if (exploreState.profiles.length) {
       const next = exploreState.profiles[0];
-      const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
-      const photoResponse = await fetch(
-        photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
-        { headers: { "X-Telegram-Init-Data": tg.initData } }
-      );
+      if (!isExplorePhotoRemoved(next.user_id)) {
+        const photoPath = next.photoUrl || ("/api/explore/photo/" + encodeURIComponent(next.user_id));
+        const photoResponse = await fetch(
+          photoPath.startsWith("http") ? photoPath : CALL_API + photoPath,
+          { headers: { "X-Telegram-Init-Data": tg.initData }, cache: "no-store" }
+        );
 
-      if (photoResponse.ok) {
-        exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
-      } else {
-        exploreState.error = "Your message was sent. Please refresh Explore to load the next profile.";
+        if (photoResponse.ok) {
+          exploreState.photoUrl = URL.createObjectURL(await photoResponse.blob());
+        } else {
+          exploreState.error = "Your message was sent. Please refresh Explore to load the next profile.";
+        }
       }
     } else {
       reloadProfiles = true;
@@ -785,6 +795,7 @@ async function viewExploreInboxPhoto(){
   const m=exploreState.selectedInboxMessage;if(!m||exploreState.inboxPhotoLoading||exploreState.inboxPhotoUrl)return;
   exploreState.inboxPhotoLoading=true;render();
   try{
+    if (isExplorePhotoRemoved(m.sender_id)) throw new Error("This profile photo is no longer available.");
     const r=await fetch(CALL_API+"/api/explore/photo/"+encodeURIComponent(m.sender_id),{headers:{"X-Telegram-Init-Data":tg.initData},cache:"no-store"});
     if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||"Profile photo is not available.");}
     exploreState.inboxPhotoUrl=URL.createObjectURL(await r.blob());
@@ -816,7 +827,7 @@ function exploreMessageDetailScreen(){
   const likes=likesValue!==undefined&&likesValue!==null&&Number.isFinite(Number(likesValue))?'<p class="explore-photo-likes">❤️ Liked by '+escapeHTML(String(Number(likesValue)))+' people</p>':"";
   const photo='<div class="explore-inbox-photo-frame">'+(exploreState.inboxPhotoUrl
     ?'<div class="explore-inbox-profile-photo"><img src="'+exploreState.inboxPhotoUrl+'" alt="Profile photo of '+escapeHTML(sender)+'"><div class="explore-inbox-photo-shade"></div><div class="explore-inbox-photo-info"><h2>'+escapeHTML(sender)+'</h2>'+likes+(details?'<p>'+details+'</p>':'')+'</div></div>'
-    :'<button type="button" class="explore-profile-photo-placeholder" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'><span class="explore-profile-photo-icon">◎</span><strong>'+(exploreState.inboxPhotoLoading?'Loading photo…':'View profile photo')+'</strong><small>Tap to reveal their photo</small></button>')+'</div>';
+    :(isExplorePhotoRemoved(m.sender_id)?'<div class="explore-profile-photo-placeholder"><span class="explore-profile-photo-icon">◎</span><strong>Photo unavailable</strong><small>This profile photo has been removed.</small></div>':'<button type="button" class="explore-profile-photo-placeholder" onclick="viewExploreInboxPhoto()" '+(exploreState.inboxPhotoLoading?'disabled':'')+'><span class="explore-profile-photo-icon">◎</span><strong>'+(exploreState.inboxPhotoLoading?'Loading photo…':'View profile photo')+'</strong><small>Tap to reveal their photo</small></button>'))+'</div>';
   const invite=exploreState.inboxInvitationSent?'<div class="explore-inbox-success">✓ Chat invitation sent. Waiting for their response.</div>':'<button type="button" class="explore-inbox-action explore-inbox-invite" onclick="sendExploreInboxChatRequest()" '+(Number(state.coins||0)<50||exploreState.submitting?'disabled':'')+'>Start One-on-One Chat <span>· 50 coins</span></button>';
   return header()+'<section class="panel explore-dashboard-panel explore-message-detail explore-profile-detail-card">'+photo+'<div class="explore-profile-detail-actions">'+invite+'<p class="explore-inbox-terms">50 coins are charged only for the invitation. If they decline, it expires, or the chat fails to connect, your coins are refunded.</p></div></section>'+bottomNav();
 }
