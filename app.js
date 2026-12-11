@@ -1184,7 +1184,10 @@ function escapeHTML(value) {
 
 // NAVIGATION
 
+const NAVIGATION_REWARD_ADS_ENABLED = false;
+
 function triggerNavigationRewardAd() {
+  if (!NAVIGATION_REWARD_ADS_ENABLED) return;
   navigationTapCount++;
   if (navigationTapCount >= 2) {
     window.showAdsgramRewardedPlacement?.("navigation");
